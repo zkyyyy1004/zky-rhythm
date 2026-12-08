@@ -29,7 +29,13 @@ canvas{display:block;border-radius:10px}
 .song.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
 #bgimg{transition:background-image .3s}
 .song.on{border-color:#a99fff;background:#6b5cff;box-shadow:0 0 18px #6b5cff88}
-.small .song{width:170px}.small .songs{max-width:534px}
+.screen{touch-action:pan-x pan-y}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px}
+.small .card{min-width:0;width:calc(100% - 16px);max-width:720px;padding:10px 14px}
+.small .card h2{font-size:18px;margin:0}.small .card>.sub,.small .card .hint.tc,.small .card .hint.long{display:none}
+.small .songs{flex-wrap:nowrap;overflow-x:auto;max-width:none;justify-content:flex-start;scroll-snap-type:x mandatory;padding:6px 2px;margin-top:6px}
+.small .song{width:150px;flex:none;scroll-snap-align:center}.small .song span{padding:4px 8px;font-size:13px}.small .lv{font-size:11px}
+.small .btns{margin:8px 0}.small .row{margin:2px 0}.small #start{padding:8px 36px!important}.small .card .hint{margin-top:2px}
 h1{font-size:24px;margin:12px 0 2px}
 .sub{color:#a9a3d9;font-size:13px;margin-bottom:12px}
 .stat{font-size:14px;color:#c9c4f0;line-height:1.9}
@@ -62,13 +68,13 @@ td:first-child{text-align:left;color:#a9a3d9}td:last-child{text-align:right;font
   <h2>즈키쿠 리듬게임</h2><div class="sub">쿠식이들, 쿠순이들 어서 와요!</div>
   <div class="songs" id="songs"></div>
   <div class="btns" id="diff"><button data-d="easy">쉬움</button><button data-d="normal" class="on">보통</button><button data-d="hard">어려움</button></div>
-  <div class="row tc">화면 방향 <span class="btns" style="margin:0" id="ori"><button data-o="land">가로</button><button data-o="port">세로</button></span></div>
-  <div class="row">미스하면 소리 빠지게 <button id="muf"></button></div>
+  <div class="opts"><div class="row tc">화면 방향 <span class="btns" style="margin:0" id="ori"><button data-o="land">가로</button><button data-o="port">세로</button></span></div>
+  <div class="row">미스하면 소리 빠지게 <button id="muf"></button></div></div>
   <div class="keys kb"><span>D</span><span>F</span><span>J</span><span>K</span></div>
   <div class="hint tc">화면의 4개 줄을 터치! 긴 노트는 꾸욱 누르고 있기</div>
   <div class="btns"><button id="start" style="font-size:18px;padding:12px 40px">▶ 시작<span class="kb"> (Enter)</span></button></div>
   <div class="hint" id="load">노래 불러오는 중…</div>
-  <div class="hint">긴 노트는 끝까지 꾸욱!</div>
+  <div class="hint long">긴 노트는 끝까지 꾸욱!</div>
  </div></div>
  <div class="screen hidden" id="pause"><div class="card"><h2>일시정지</h2><div class="btns"><button id="resume">계속</button><button id="retry">다시 하기</button><button id="quit">곡 선택</button></div></div></div>
  <div class="screen hidden" id="result"><div class="card"><h2>결과</h2><div class="rank" id="rk"></div>
