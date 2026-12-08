@@ -94,8 +94,8 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
   <div class="rhead"><img id="rimg" alt=""><div><div id="rtitle"></div><span class="pill" id="rdiff"></span></div></div>
   <div class="rank" id="rk"></div><div class="rsc" id="rsc"></div><div class="rtags" id="rtags"></div>
   <div class="rgrid"><div><span>정확도</span><b id="racc"></b></div><div><span>최대 콤보</span><b id="rmc"></b></div><div><span>최고 기록</span><b id="rbest"></b></div></div>
-  <div class="rjud" id="rjud"></div><div class="btns"><button id="again">다시 하기</button><button id="back">처음으로</button></div><button id="share" class="on">📸 결과 이미지 만들기</button></div></div>
- <div class="screen hidden" id="sharebox"><div class="card"><h2>결과 자랑 카드</h2><img id="shimg" alt="결과 이미지" style="width:100%;max-width:600px;border-radius:12px;display:block;margin:10px auto"><div class="hint">이미지를 꾹 누르거나 우클릭해서 저장할 수도 있어요</div><div class="btns"><button id="shsave" class="on">이미지 저장</button><button id="shclose">닫기</button></div></div></div>
+  <div class="rjud" id="rjud"></div><div class="btns"><button id="again">다시 하기</button><button id="back">처음으로</button></div><button id="share" class="on">📸 이미지 저장</button></div></div>
+ <div class="screen hidden" id="sharebox"><div class="card"><h2>결과 이미지</h2><img id="shimg" alt="결과 이미지" style="width:100%;max-width:600px;border-radius:12px;display:block;margin:10px auto"><div class="hint">이미지를 꾹 누르거나 우클릭해서 저장할 수도 있어요</div><div class="btns"><button id="shsave" class="on">이미지 저장</button><button id="shclose">닫기</button></div></div></div>
 </div>
 <script>
 {
@@ -204,42 +204,48 @@ function release(l){
 function finish(){
  state='result';const a=accuracy(),rk=stats.MISS+stats.GOOD+stats.GREAT===0?'SSS':a>=95?'S':a>=88?'A':a>=75?'B':a>=60?'C':'D';
  $('rk').textContent=rk;const key=song.id==='cusiki'?'rg_best_'+diff:'rg_best_'+song.id+'_'+diff,best=store.get(key,0);if(score>best)store.set(key,score);
- const RC={SSS:'#ffe17a',S:'#c49bff',A:'#7fd3ff',B:'#7fffb0',C:'#c9c4f0',D:'#ff8fb1'};$('rk').style.setProperty('--rc',RC[rk]);
+ $('rk').style.setProperty('--rc',RC[rk]);
  $('rk').style.animation='none';void $('rk').offsetWidth;$('rk').style.animation='';
  $('rimg').src=song.id+'.jpg';$('rtitle').textContent=song.title;$('rdiff').textContent={easy:'쉬움',normal:'보통',hard:'어려움'}[diff];
  $('rsc').textContent=String(score).padStart(7,'0');
  $('rtags').innerHTML=(stats.MISS===0?'<span style="background:#ffe17a">FULL COMBO</span>':'')+(score>best?'<span style="background:#ff8fb1">신기록!</span>':'');
  $('racc').textContent=a.toFixed(2)+'%';$('rmc').textContent=maxc;$('rbest').textContent=Math.max(best,score).toLocaleString();
  $('rjud').innerHTML=[['PERFECT','#ffe17a'],['GREAT','#7fffb0'],['GOOD','#7fd3ff'],['MISS','#ff6b8a']].map(([k,c])=>`<div><span style="color:${c}">${k}</span><b>${stats[k]}</b></div>`).join('');
- last={song,diff,score,rk,a,maxc,st:{...stats},nb:score>best};
+ last={song,diff,score,rk,a,maxc,best,st:{...stats},nb:score>best};
  $('result').classList.remove('hidden');
 }
 let last,shurl;
 function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+const RC={SSS:'#ffe17a',S:'#c49bff',A:'#7fd3ff',B:'#7fffb0',C:'#c9c4f0',D:'#ff8fb1'};
+// draws the result window itself (same layout as on screen) into a PNG
 async function shareCard(){
- const r=last,cw=1200,ch=675,c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d'),F=(w,p)=>`${w} ${p}px Paperozi,system-ui`;
+ const r=last,W=440,H=462,k=2.5,c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);
+ const F=(w,p)=>`${w} ${p}px Paperozi,system-ui`,rr=(X,Y,w,h,rad,col)=>{x.fillStyle=col;x.beginPath();x.roundRect(X,Y,w,h,rad);x.fill()};
  const im=await loadImg(r.song.id+'.jpg');
- x.filter='blur(16px) brightness(.4)';x.drawImage(im,-60,-60,cw+120,ch+120);x.filter='none';
- x.fillStyle='#0b0a1a88';x.fillRect(0,0,cw,ch);
- x.save();x.beginPath();x.roundRect(60,70,560,315,18);x.clip();x.drawImage(im,60,70,560,315);x.restore();
- x.strokeStyle='#b6a9ff';x.lineWidth=4;x.beginPath();x.roundRect(60,70,560,315,18);x.stroke();
- x.textAlign='left';x.fillStyle='#fff';x.font=F(900,46);x.fillText(r.song.title,60,450);
- const dn={easy:'쉬움',normal:'보통',hard:'어려움'}[r.diff];x.font=F(700,24);const dw=x.measureText(dn).width+32;
- x.fillStyle='#6b5cff';x.beginPath();x.roundRect(60,474,dw,40,20);x.fill();x.fillStyle='#fff';x.fillText(dn,76,502);
- x.fillStyle='#c9c4f0';x.fillText(Math.round(r.song.bpm)+' BPM',60+dw+16,502);
- const g=x.createLinearGradient(0,90,0,300);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#b6a9ff');
- x.textAlign='center';x.fillStyle=g;x.shadowColor='#6b5cff';x.shadowBlur=30;x.font=F(900,200);x.fillText(r.rk,910,270);x.shadowBlur=0;
- x.fillStyle='#fff';x.font=F(900,64);x.fillText(String(r.score).padStart(7,'0'),910,360);
- x.font=F(700,26);x.fillStyle='#c9c4f0';x.fillText(`정확도 ${r.a.toFixed(2)}%  ·  최대 콤보 ${r.maxc}`,910,408);
- const tags=[r.st.MISS===0?'FULL COMBO':'',r.nb?'신기록!':''].filter(Boolean);
- tags.forEach((t,i)=>{x.font=F(900,24);const w=x.measureText(t).width+36,tx=910-(tags.length-1)*95+i*190;x.fillStyle=i===0&&r.st.MISS===0?'#ffe17a':'#ff8fb1';x.beginPath();x.roundRect(tx-w/2,428,w,42,21);x.fill();x.fillStyle='#1a1240';x.fillText(t,tx,458)});
- [['PERFECT','#ffe17a'],['GREAT','#7fffb0'],['GOOD','#7fd3ff'],['MISS','#ff6b8a']].forEach(([k,col],i)=>{const bx=60+i*275;
-  x.fillStyle='#ffffff14';x.beginPath();x.roundRect(bx,545,255,70,14);x.fill();x.textAlign='left';x.font=F(900,22);x.fillStyle=col;x.fillText(k,bx+18,588);
-  x.textAlign='right';x.font=F(900,32);x.fillStyle='#fff';x.fillText(r.st[k],bx+237,592)});
- x.textAlign='left';x.font=F(900,22);x.fillStyle='#fff';x.fillText('즈키쿠 리듬게임',60,650);
- x.font=F(700,18);x.fillStyle='#a9a3d9';x.fillText('zkyyyy1004.github.io/zky-rhythm',240,650);
- const d=new Date();x.textAlign='right';x.fillText(`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,1140,650);
- shurl=c.toDataURL('image/png');$('shimg').src=shurl;$('sharebox').classList.remove('hidden');
+ x.save();x.beginPath();x.roundRect(0,0,W,H,18);x.clip();x.fillStyle='#17143a';x.fillRect(0,0,W,H);
+ x.globalAlpha=.35;x.filter='blur(14px)';x.drawImage(im,-40,-40,W+80,(W+80)*9/16);x.filter='none';x.globalAlpha=1;
+ const fade=x.createLinearGradient(0,0,0,H);fade.addColorStop(0,'#17143a55');fade.addColorStop(.45,'#17143a');x.fillStyle=fade;x.fillRect(0,0,W,H);x.restore();
+ x.strokeStyle='#3a3380';x.lineWidth=1.5;x.beginPath();x.roundRect(.75,.75,W-1.5,H-1.5,18);x.stroke();
+ x.save();x.beginPath();x.roundRect(20,20,120,67.5,10);x.clip();x.drawImage(im,20,20,120,67.5);x.restore();
+ x.strokeStyle='#a99fff';x.lineWidth=2;x.beginPath();x.roundRect(20,20,120,67.5,10);x.stroke();
+ x.textAlign='left';x.fillStyle='#fff';x.font=F(900,19);x.fillText(r.song.title,152,48);
+ const dn={easy:'쉬움',normal:'보통',hard:'어려움'}[r.diff];x.font=F(700,13);const dw=x.measureText(dn).width+24;rr(152,58,dw,22,11,'#6b5cff');x.fillStyle='#fff';x.fillText(dn,164,74);
+ x.textAlign='center';const rc=RC[r.rk],g=x.createLinearGradient(0,110,0,195);g.addColorStop(0,'#fff');g.addColorStop(1,rc);
+ x.font=F(900,96);x.shadowColor=rc;x.shadowBlur=22;x.fillStyle=g;x.fillText(r.rk,W/2,192);x.shadowBlur=0;
+ x.font=F(900,40);x.fillStyle='#fff';x.shadowColor='#6b5cff';x.shadowBlur=14;x.fillText(String(r.score).padStart(7,'0'),W/2,242);x.shadowBlur=0;
+ const tags=[r.st.MISS===0&&['FULL COMBO','#ffe17a'],r.nb&&['신기록!','#ff8fb1']].filter(Boolean);x.font=F(900,14);
+ const tw=tags.map(([t])=>x.measureText(t).width+28),tot=tw.reduce((a,b)=>a+b,0)+(tags.length-1)*8;let tx=W/2-tot/2;
+ tags.forEach(([t,col],i)=>{rr(tx,254,tw[i],26,13,col);x.fillStyle='#1a1240';x.fillText(t,tx+tw[i]/2,272);tx+=tw[i]+8});
+ const gy=tags.length?292:262;
+ [['정확도',r.a.toFixed(2)+'%'],['최대 콤보',r.maxc],['최고 기록',Math.max(r.best,r.score).toLocaleString()]].forEach(([l,v],i)=>{const bx=20+i*136;rr(bx,gy,128,52,12,'#ffffff14');
+  x.font=F(700,12);x.fillStyle='#a9a3d9';x.fillText(l,bx+64,gy+20);x.font=F(900,18);x.fillStyle='#fff';x.fillText(v,bx+64,gy+42)});
+ [['PERFECT','#ffe17a'],['GREAT','#7fffb0'],['GOOD','#7fd3ff'],['MISS','#ff6b8a']].forEach(([kk,col],i)=>{const bx=20+i*102;rr(bx,gy+60,94,52,12,'#ffffff14');
+  x.font=F(900,12);x.fillStyle=col;x.fillText(kk,bx+47,gy+80);x.font=F(900,20);x.fillStyle='#fff';x.fillText(r.st[kk],bx+47,gy+104)});
+ const d=new Date();x.font=F(700,11);x.fillStyle='#a9a3d9';x.fillText(`즈키쿠 리듬게임 · zkyyyy1004.github.io/zky-rhythm · ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,W/2,gy+140);
+ shurl=c.toDataURL('image/png');
+ // a plain download works on the real site; inside frames and on iPhone show the picture to long-press instead
+ if(window.self!==window.top||/iPhone|iPad|iPod/.test(navigator.userAgent)){$('shimg').src=shurl;$('sharebox').classList.remove('hidden')}
+ else{$('shsave').onclick();$('share').textContent='✔ 저장했어요!';setTimeout(()=>$('share').textContent='📸 이미지 저장',1800)}
 }
 $('share').onclick=()=>shareCard().catch(e=>console.error(e));
 $('shclose').onclick=()=>$('sharebox').classList.add('hidden');
