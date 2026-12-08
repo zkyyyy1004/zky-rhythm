@@ -15,6 +15,11 @@ body.rot #app{width:100vh;height:100vw;transform:rotate(90deg) translateY(-100%)
 canvas{display:block;border-radius:10px}
 #lanes{position:absolute;inset:0;display:flex}
 #lanes div{flex:1}
+#vol2{position:absolute;top:10px;left:10px;z-index:2}
+.vol{display:flex;align-items:center;gap:6px;background:#0b0a1acc;border:1px solid #3a3380;border-radius:22px;padding:0 10px 0 0}
+.vol button{width:44px;height:44px;border:0;background:none;padding:0;font-size:20px;min-height:0}.vol button:hover{background:none}
+.vol input{width:90px;accent-color:#a99fff;height:24px}
+#vol2{flex-direction:column;align-items:flex-start;padding:0;border-radius:22px}#vol2 input{display:none;writing-mode:vertical-lr;direction:rtl;width:24px;height:110px;margin:0 10px 10px}#vol2.open input{display:block}
 #pbtn{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;padding:0;font-size:18px;z-index:2}
 .panel{width:220px}
 .cover{width:220px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;box-shadow:0 8px 30px #6b5cff55}
@@ -64,12 +69,12 @@ td:first-child{text-align:left;color:#a9a3d9}td:last-child{text-align:right;font
  <div class="panel"><img class="cover" id="pimg" alt=""><h1 id="pt"></h1><div class="sub"><span id="pa"></span><span id="bpm"></span> BPM</div>
   <div class="stat">점수 <b id="sc">0</b><br>콤보 <b id="cb">0</b> · 최대 <span id="mx">0</span><br>정확도 <span id="ac">100.00</span>%<br>난이도 <span id="df"></span></div>
   <div class="hint k kb">ESC · P 일시정지</div></div>
- <div id="stage"><canvas id="c"></canvas><div id="lanes"><div></div><div></div><div></div><div></div></div><button id="pbtn" aria-label="일시정지">⏸</button></div>
+ <div id="stage"><canvas id="c"></canvas><div id="lanes"><div></div><div></div><div></div><div></div></div><button id="pbtn" aria-label="일시정지">⏸</button><div class="vol" id="vol2"><button aria-label="소리 켜기/끄기">🔊</button><input type="range" min="0" max="100" aria-label="소리 크기"></div></div>
  <div class="screen" id="title"><div class="card">
   <h2>즈키쿠 리듬게임</h2><div class="sub">쿠식이들, 쿠순이들 어서 와요!</div>
   <div class="songs" id="songs"></div>
   <div class="btns" id="diff"><button data-d="easy">쉬움</button><button data-d="normal" class="on">보통</button><button data-d="hard">어려움</button></div>
-  <div class="opts"><div class="row tc">화면 방향 <span class="btns" style="margin:0" id="ori"><button data-o="land">가로</button><button data-o="port">세로</button></span></div>
+  <div class="opts"><div class="row"><div class="vol" id="vol1"><button aria-label="소리 켜기/끄기">🔊</button><input type="range" min="0" max="100" aria-label="소리 크기"></div></div><div class="row tc">화면 방향 <span class="btns" style="margin:0" id="ori"><button data-o="land">가로</button><button data-o="port">세로</button></span></div>
   <div class="row">미스하면 소리 빠지게 <button id="muf"></button></div></div>
   <div class="keys kb"><span>D</span><span>F</span><span>J</span><span>K</span></div>
   <div class="hint tc">화면의 4개 줄을 터치! 긴 노트는 꾸욱 누르고 있기</div>
@@ -77,9 +82,9 @@ td:first-child{text-align:left;color:#a9a3d9}td:last-child{text-align:right;font
   <div class="hint" id="load">노래 불러오는 중…</div>
   <div class="hint long">긴 노트는 끝까지 꾸욱!</div>
  </div></div>
- <div class="screen hidden" id="pause"><div class="card"><h2>일시정지</h2><div class="btns"><button id="resume">계속</button><button id="retry">다시 하기</button><button id="quit">곡 선택</button></div></div></div>
+ <div class="screen hidden" id="pause"><div class="card"><h2>일시정지</h2><div class="btns"><button id="resume">계속</button><button id="retry">다시 하기</button><button id="quit">처음으로</button></div></div></div>
  <div class="screen hidden" id="result"><div class="card"><h2>결과</h2><div class="rank" id="rk"></div>
-  <table id="rt"></table><div class="btns"><button id="again">다시 하기</button><button id="back">곡 선택</button></div><button id="share" class="on">📸 결과 이미지 만들기</button></div></div>
+  <table id="rt"></table><div class="btns"><button id="again">다시 하기</button><button id="back">처음으로</button></div><button id="share" class="on">📸 결과 이미지 만들기</button></div></div>
  <div class="screen hidden" id="sharebox"><div class="card"><h2>결과 자랑 카드</h2><img id="shimg" alt="결과 이미지" style="width:100%;max-width:600px;border-radius:12px;display:block;margin:10px auto"><div class="hint">이미지를 꾹 누르거나 우클릭해서 저장할 수도 있어요</div><div class="btns"><button id="shsave" class="on">이미지 저장</button><button id="shclose">닫기</button></div></div></div>
 </div>
 <script>
@@ -96,7 +101,7 @@ if(touch)document.body.classList.add('touch');
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:+v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let orient=(()=>{try{return localStorage.getItem('rg_orient2')||'port'}catch(e){return 'port'}})(),muffle=store.get('rg_muffle',1),filt,gain,fx=[],missFl=[0,0,0,0],shake=0;
 let W=360,H=640,LW=90,HIT=550,diff='normal',speed=1,offs=0;
-let song=SONGS[1],bufs={},dbufs={},dgain,dsrc,comp,ac,buf,src,t0,state='title',notes,idx,stats,combo,maxc,score,held=[0,0,0,0],flash=[0,0,0,0],judge=null,pauseAt=0;
+let master,vol=store.get('rg_vol',80),volPrev=vol||80,song=SONGS[1],bufs={},dbufs={},dgain,dsrc,comp,ac,buf,src,t0,state='title',notes,idx,stats,combo,maxc,score,held=[0,0,0,0],flash=[0,0,0,0],judge=null,pauseAt=0;
 function layout(){
  const rot=touch&&orient==='land'&&innerHeight>innerWidth;document.body.classList.toggle('rot',rot);
  const aw=rot?innerHeight:innerWidth,ah=rot?innerWidth:innerHeight,small=ah<560;
@@ -111,7 +116,7 @@ $('songs').innerHTML=SONGS.map((x,i)=>`<button class="song" data-i="${i}"><img s
 function pick(i){song=SONGS[i];buf=bufs[song.id]&&(!song.stems||dbufs[song.id])?bufs[song.id]:undefined;document.querySelectorAll('.song').forEach((b,j)=>b.classList.toggle('on',j==i));
  $('pimg').src=song.id+'.jpg';$('pt').textContent=song.title;$('pa').textContent=song.artist?song.artist+' · ':'';$('bpm').textContent=Math.round(song.bpm);
  $('bgimg').style.backgroundImage=`url(${song.id}.jpg)`;load(song)}
-function sfx(notes,vol=.18){if(!ac)return;ac.resume();const c=ac.currentTime;notes.forEach(([f,t,type])=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type||'triangle';o.frequency.value=f;v.gain.setValueAtTime(0,c+t);v.gain.linearRampToValueAtTime(vol,c+t+.01);v.gain.exponentialRampToValueAtTime(.001,c+t+.35);o.connect(v).connect(ac.destination);o.start(c+t);o.stop(c+t+.4)})}
+function sfx(notes,vol=.18){if(!ac)return;ac.resume();const c=ac.currentTime;notes.forEach(([f,t,type])=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type||'triangle';o.frequency.value=f;v.gain.setValueAtTime(0,c+t);v.gain.linearRampToValueAtTime(vol,c+t+.01);v.gain.exponentialRampToValueAtTime(.001,c+t+.35);o.connect(v).connect(master);o.start(c+t);o.stop(c+t+.4)})}
 document.querySelectorAll('.song').forEach(b=>b.onclick=()=>{pick(+b.dataset.i);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');sfx([[784,0],[1175,.07],[1568,.14,'sine']]);preview(song)});
 let pvSrc=[],pvGain,pvWant=null;
 function stopPreview(){pvWant=null;pvSrc.forEach(s=>{try{s.stop()}catch(e){}});pvSrc=[]}
@@ -120,13 +125,18 @@ function preview(x){stopPreview();pvWant=x;if(!bufs[x.id])return;ac.resume();con
  pvSrc=[bufs[x.id],dbufs[x.id]].filter(Boolean).map(b=>{const s=ac.createBufferSource();s.buffer=b;s.connect(pvGain);s.start(c,x.pv||0,10);return s})}
 function ui(){$('muf').textContent=muffle?'ON':'OFF';$('muf').classList.toggle('on',!!muffle);document.querySelectorAll('#ori button').forEach(b=>b.classList.toggle('on',b.dataset.o===orient));}
 ui();
+function setVol(v,keep){vol=Math.max(0,Math.min(100,v));if(vol&&!keep)volPrev=vol;store.set('rg_vol',vol);if(master)master.gain.setTargetAtTime((vol/100)**2*1.2,ac.currentTime,.03);
+ document.querySelectorAll('.vol').forEach(w=>{w.querySelector('input').value=vol;w.querySelector('button').textContent=vol===0?'🔇':vol<40?'🔈':'🔊'})}
+document.querySelectorAll('.vol').forEach(w=>{const i=w.querySelector('input');i.oninput=()=>setVol(+i.value);i.onchange=()=>i.blur();
+ w.querySelector('button').onclick=e=>{if(w.id==='vol2')w.classList.toggle('open');else setVol(vol?0:volPrev,true);e.currentTarget.blur()};['touchstart','pointerdown'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()))});
+setVol(vol,true);
 $('muf').onclick=()=>{muffle=muffle?0:1;store.set('rg_muffle',muffle);ui()};
 document.querySelectorAll('#ori button').forEach(b=>b.onclick=()=>{orient=b.dataset.o;try{localStorage.setItem('rg_orient2',orient)}catch(e){}ui();layout()});
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sfx([[660,0,'sine']],.12);diff=b.dataset.d;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('on',x===b))});
 function load(x){
  if(buf){$('load').textContent='준비 완료!';return}
  $('load').textContent='노래 불러오는 중…';
- if(!ac){ac=new AudioContext();filt=ac.createBiquadFilter();filt.type='lowpass';filt.frequency.value=20000;gain=ac.createGain();comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;filt.connect(gain).connect(comp).connect(ac.destination);dgain=ac.createGain();dgain.connect(filt)}
+ if(!ac){ac=new AudioContext();filt=ac.createBiquadFilter();filt.type='lowpass';filt.frequency.value=20000;gain=ac.createGain();comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;master=ac.createGain();master.gain.value=(vol/100)**2*1.2;filt.connect(gain).connect(comp).connect(master).connect(ac.destination);dgain=ac.createGain();dgain.connect(filt)}
  const get=f=>fetch(f).then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a));
  Promise.all(x.stems?[get(x.id+'_rest.mp3'),get(x.id+'_drums.mp3')]:[get(x.id+'.mp3')]).then(([b,d])=>{bufs[x.id]=b;dbufs[x.id]=d;if(song===x){buf=b;$('load').textContent='준비 완료!'}if(pvWant===x)preview(x)}).catch(e=>{if(song===x)$('load').textContent='노래를 불러오지 못했어요: '+e.message});
 }
