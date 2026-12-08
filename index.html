@@ -30,6 +30,7 @@ canvas{display:block;border-radius:10px}
 #bgimg{transition:background-image .3s}
 .song.on{border-color:#a99fff;background:#6b5cff;box-shadow:0 0 18px #6b5cff88}
 .screen{touch-action:pan-x pan-y}
+.narrow .card{min-width:0;width:calc(100% - 16px);padding:16px 12px}.narrow .songs{max-width:none}.narrow .song{width:calc(50% - 6px)}.narrow .card .hint.long{display:none}
 .opts{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px}
 .small .card{min-width:0;width:calc(100% - 16px);max-width:720px;padding:10px 14px}
 .small .card h2{font-size:18px;margin:0}.small .card>.sub,.small .card .hint.tc,.small .card .hint.long{display:none}
@@ -92,13 +93,13 @@ const cv=$('c'),g=cv.getContext('2d');
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches;
 if(touch)document.body.classList.add('touch');
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:+v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let orient=(()=>{try{return localStorage.getItem('rg_orient')||'land'}catch(e){return 'land'}})(),muffle=store.get('rg_muffle',1),filt,gain,fx=[],missFl=[0,0,0,0],shake=0;
+let orient=(()=>{try{return localStorage.getItem('rg_orient2')||'port'}catch(e){return 'port'}})(),muffle=store.get('rg_muffle',1),filt,gain,fx=[],missFl=[0,0,0,0],shake=0;
 let W=360,H=640,LW=90,HIT=550,diff='normal',speed=1,offs=0;
 let song=SONGS[1],bufs={},dbufs={},dgain,dsrc,comp,ac,buf,src,t0,state='title',notes,idx,stats,combo,maxc,score,held=[0,0,0,0],flash=[0,0,0,0],judge=null,pauseAt=0;
 function layout(){
  const rot=touch&&orient==='land'&&innerHeight>innerWidth;document.body.classList.toggle('rot',rot);
  const aw=rot?innerHeight:innerWidth,ah=rot?innerWidth:innerHeight,small=ah<560;
- document.body.classList.toggle('small',small);
+ document.body.classList.toggle('small',small);document.body.classList.toggle('narrow',aw<600);
  H=touch?ah-12:Math.min(ah-40,780);W=touch?Math.min(aw-12,Math.round(H*1.25)):Math.min(aw-284,Math.round(H*.6));
  LW=W/LANES;HIT=H-Math.max(60,H*.14);
  const dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';g.setTransform(dpr,0,0,dpr,0,0);
@@ -114,7 +115,7 @@ document.querySelectorAll('.song').forEach(b=>b.onclick=()=>{pick(+b.dataset.i);
 function ui(){$('muf').textContent=muffle?'ON':'OFF';$('muf').classList.toggle('on',!!muffle);document.querySelectorAll('#ori button').forEach(b=>b.classList.toggle('on',b.dataset.o===orient));}
 ui();
 $('muf').onclick=()=>{muffle=muffle?0:1;store.set('rg_muffle',muffle);ui()};
-document.querySelectorAll('#ori button').forEach(b=>b.onclick=()=>{orient=b.dataset.o;try{localStorage.setItem('rg_orient',orient)}catch(e){}ui();layout()});
+document.querySelectorAll('#ori button').forEach(b=>b.onclick=()=>{orient=b.dataset.o;try{localStorage.setItem('rg_orient2',orient)}catch(e){}ui();layout()});
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sfx([[660,0,'sine']],.12);diff=b.dataset.d;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('on',x===b))});
 function load(x){
  if(buf){$('load').textContent='준비 완료!';return}
