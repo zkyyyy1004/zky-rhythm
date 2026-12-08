@@ -58,12 +58,19 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
 .keys{display:flex;gap:8px;justify-content:center;margin-top:10px}
 .keys span{display:inline-block;width:38px;height:38px;line-height:38px;border:1px solid #6b5cff;border-radius:8px;font-weight:700}
 .hint{font-size:12px;color:#8e88c0;margin-top:10px}
-.rank{font-size:64px;font-weight:900;background:linear-gradient(#fff,#b6a9ff);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0}
-table{margin:6px auto;font-size:15px;border-spacing:16px 3px}
-td:first-child{text-align:left;color:#a9a3d9}td:last-child{text-align:right;font-weight:700}
+.rank{font-size:96px;line-height:1;font-weight:900;background:linear-gradient(#fff,var(--rc,#b6a9ff));-webkit-background-clip:text;background-clip:text;color:transparent;margin:10px 0 2px;filter:drop-shadow(0 0 18px var(--rc,#6b5cff));animation:rpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rpop{0%{transform:scale(2.2);opacity:0}100%{transform:scale(1);opacity:1}}
+.rcard{width:min(440px,calc(100% - 16px));min-width:0;padding:18px 20px}
+.rhead{display:flex;gap:12px;align-items:center;text-align:left}.rhead img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:2px solid #a99fff}
+#rtitle{font-size:19px;font-weight:900;margin-bottom:6px}.pill{background:#6b5cff;border-radius:12px;padding:3px 12px;font-size:13px;font-weight:700}
+.rsc{font-size:40px;font-weight:900;letter-spacing:1px;text-shadow:0 0 14px #6b5cff}
+.rtags{display:flex;gap:8px;justify-content:center;min-height:6px;margin:6px 0}.rtags span{border-radius:14px;padding:4px 14px;font-size:14px;font-weight:900;color:#1a1240}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.rgrid div,.rjud div{background:#ffffff10;border-radius:12px;padding:8px 6px}
+.rgrid span{display:block;font-size:12px;color:#a9a3d9}.rgrid b{font-size:18px}
+.rjud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rjud span{display:block;font-size:12px;font-weight:900}.rjud b{font-size:20px}
 .hidden{display:none}
 .touch .panel{display:none}.touch .kb{display:none}body:not(.touch) .tc{display:none}
-.small .card{padding:12px 20px}.small .card .cover{display:none}.small .rank{font-size:44px}.small table{font-size:13px}
+.small .card{padding:12px 20px}.small .card .cover{display:none}.small .rank{font-size:60px;margin:4px 0 0}.small .rsc{font-size:28px}.small .rhead img{width:90px}.small .rgrid{margin:6px 0}
 </style></head><body>
 <div id="app"><div id="bgimg"></div>
  <div class="panel"><img class="cover" id="pimg" alt=""><h1 id="pt"></h1><div class="sub"><span id="pa"></span><span id="bpm"></span> BPM</div>
@@ -83,8 +90,11 @@ td:first-child{text-align:left;color:#a9a3d9}td:last-child{text-align:right;font
   <div class="hint long">긴 노트는 끝까지 꾸욱!</div>
  </div></div>
  <div class="screen hidden" id="pause"><div class="card"><h2>일시정지</h2><div class="btns"><button id="resume">계속</button><button id="retry">다시 하기</button><button id="quit">처음으로</button></div></div></div>
- <div class="screen hidden" id="result"><div class="card"><h2>결과</h2><div class="rank" id="rk"></div>
-  <table id="rt"></table><div class="btns"><button id="again">다시 하기</button><button id="back">처음으로</button></div><button id="share" class="on">📸 결과 이미지 만들기</button></div></div>
+ <div class="screen hidden" id="result"><div class="card rcard">
+  <div class="rhead"><img id="rimg" alt=""><div><div id="rtitle"></div><span class="pill" id="rdiff"></span></div></div>
+  <div class="rank" id="rk"></div><div class="rsc" id="rsc"></div><div class="rtags" id="rtags"></div>
+  <div class="rgrid"><div><span>정확도</span><b id="racc"></b></div><div><span>최대 콤보</span><b id="rmc"></b></div><div><span>최고 기록</span><b id="rbest"></b></div></div>
+  <div class="rjud" id="rjud"></div><div class="btns"><button id="again">다시 하기</button><button id="back">처음으로</button></div><button id="share" class="on">📸 결과 이미지 만들기</button></div></div>
  <div class="screen hidden" id="sharebox"><div class="card"><h2>결과 자랑 카드</h2><img id="shimg" alt="결과 이미지" style="width:100%;max-width:600px;border-radius:12px;display:block;margin:10px auto"><div class="hint">이미지를 꾹 누르거나 우클릭해서 저장할 수도 있어요</div><div class="btns"><button id="shsave" class="on">이미지 저장</button><button id="shclose">닫기</button></div></div></div>
 </div>
 <script>
@@ -194,7 +204,13 @@ function release(l){
 function finish(){
  state='result';const a=accuracy(),rk=stats.MISS+stats.GOOD+stats.GREAT===0?'SSS':a>=95?'S':a>=88?'A':a>=75?'B':a>=60?'C':'D';
  $('rk').textContent=rk;const key=song.id==='cusiki'?'rg_best_'+diff:'rg_best_'+song.id+'_'+diff,best=store.get(key,0);if(score>best)store.set(key,score);
- $('rt').innerHTML=`<tr><td>점수</td><td>${score.toLocaleString()}</td></tr><tr><td>최고 기록</td><td>${Math.max(best,score).toLocaleString()}${score>best?' ✦ 신기록':''}</td></tr><tr><td>정확도</td><td>${a.toFixed(2)}%</td></tr><tr><td>최대 콤보</td><td>${maxc}${stats.MISS===0?' (풀콤보!)':''}</td></tr><tr><td>PERFECT</td><td>${stats.PERFECT}</td></tr><tr><td>GREAT</td><td>${stats.GREAT}</td></tr><tr><td>GOOD</td><td>${stats.GOOD}</td></tr><tr><td>MISS</td><td>${stats.MISS}</td></tr>`;
+ const RC={SSS:'#ffe17a',S:'#c49bff',A:'#7fd3ff',B:'#7fffb0',C:'#c9c4f0',D:'#ff8fb1'};$('rk').style.setProperty('--rc',RC[rk]);
+ $('rk').style.animation='none';void $('rk').offsetWidth;$('rk').style.animation='';
+ $('rimg').src=song.id+'.jpg';$('rtitle').textContent=song.title;$('rdiff').textContent={easy:'쉬움',normal:'보통',hard:'어려움'}[diff];
+ $('rsc').textContent=String(score).padStart(7,'0');
+ $('rtags').innerHTML=(stats.MISS===0?'<span style="background:#ffe17a">FULL COMBO</span>':'')+(score>best?'<span style="background:#ff8fb1">신기록!</span>':'');
+ $('racc').textContent=a.toFixed(2)+'%';$('rmc').textContent=maxc;$('rbest').textContent=Math.max(best,score).toLocaleString();
+ $('rjud').innerHTML=[['PERFECT','#ffe17a'],['GREAT','#7fffb0'],['GOOD','#7fd3ff'],['MISS','#ff6b8a']].map(([k,c])=>`<div><span style="color:${c}">${k}</span><b>${stats[k]}</b></div>`).join('');
  last={song,diff,score,rk,a,maxc,st:{...stats},nb:score>best};
  $('result').classList.remove('hidden');
 }
