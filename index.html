@@ -95,7 +95,7 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
   <div class="rank" id="rk"></div><div class="rsc" id="rsc"></div><div class="rtags" id="rtags"></div>
   <div class="rgrid"><div><span>정확도</span><b id="racc"></b></div><div><span>최대 콤보</span><b id="rmc"></b></div><div><span>최고 기록</span><b id="rbest"></b></div></div>
   <div class="rjud" id="rjud"></div><div class="btns"><button id="again">다시 하기</button><button id="back">처음으로</button></div><button id="share" class="on">📸 이미지 저장</button></div></div>
- <div class="screen hidden" id="sharebox"><div class="card"><h2>결과 이미지</h2><img id="shimg" alt="결과 이미지" style="width:100%;max-width:600px;border-radius:12px;display:block;margin:10px auto"><div class="hint">📱 이미지를 꾹 눌러서 '사진에 저장' 하면 돼요</div><div class="btns"><button id="shsave" class="on">저장 · 공유</button><button id="shclose">닫기</button></div></div></div>
+ <div class="screen hidden" id="sharebox"><div class="card"><h2>결과 이미지</h2><img id="shimg" alt="결과 이미지" style="width:100%;max-width:600px;border-radius:12px;display:block;margin:10px auto"><div class="hint" id="shhint">📱 이미지를 꾹 눌러서 '사진에 저장' 하면 돼요</div><div class="btns"><button id="shsave" class="on">저장 · 공유</button><button id="shclose">닫기</button></div></div></div>
 </div>
 <script>
 // older iPhones (iOS 15) lack roundRect, which every card and note uses
@@ -248,13 +248,16 @@ async function shareCard(){
  shurl=c.toDataURL('image/png');shBlob=await new Promise(ok=>c.toBlob(ok,'image/png'))
 }
 // phones (and the framed preview) can't take a plain download: show the picture to long-press, plus the share sheet
-const mobileSave=()=>touch||window.self!==window.top||/iPhone|iPad|iPod|Android/.test(navigator.userAgent);
+// cafe / chzzk / kakao links open inside the app's own browser, which usually blocks saving files
+const inApp=/NAVER|KAKAOTALK|chzzk|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
+const CAP='앱 안에서는 사진 저장이 막혀 있을 수 있어요. 이미지를 꾹 눌러보고, 안 되면 지금 화면을 캡처해 주세요! 📸';
+const mobileSave=()=>inApp||touch||window.self!==window.top||/iPhone|iPad|iPod|Android/.test(navigator.userAgent);
 const download=()=>{const a=document.createElement('a');a.href=shurl;a.download=`zky-rhythm-${last.song.id}-${last.diff}.png`;document.body.appendChild(a);a.click();a.remove()};
-$('share').onclick=()=>{const go=()=>{if(mobileSave()){$('shimg').src=shurl;$('sharebox').classList.remove('hidden')}else{download();$('share').textContent='✔ 저장했어요!';setTimeout(()=>$('share').textContent='📸 이미지 저장',1800)}};
+$('share').onclick=()=>{const go=()=>{if(mobileSave()){$('shimg').src=shurl;if(inApp)$('shhint').textContent=CAP;$('sharebox').classList.remove('hidden')}else{download();$('share').textContent='✔ 저장했어요!';setTimeout(()=>$('share').textContent='📸 이미지 저장',1800)}};
  shurl?go():shareCard().then(go).catch(e=>{console.error(e);$('share').textContent='⚠ 저장 실패: '+e.message})};
 $('shclose').onclick=()=>$('sharebox').classList.add('hidden');
 $('shsave').onclick=()=>{const f=shBlob&&new File([shBlob],`zky-rhythm-${last.song.id}-${last.diff}.png`,{type:'image/png'});
- if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else download()};
+ if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')$('shhint').textContent=CAP});else if(inApp)$('shhint').textContent=CAP;else download()};
 const PAUSE=['Escape','KeyP'];
 addEventListener('keydown',e=>{
  if(e.code==='Space'&&state!=='title')e.preventDefault();
