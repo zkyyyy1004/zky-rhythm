@@ -34,8 +34,8 @@ canvas{display:block;border-radius:10px}
 .song.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
 #bgimg{transition:background-image .3s}
 .song.on{border-color:#a99fff;background:#6b5cff;box-shadow:0 0 18px #6b5cff88}
-.screen{touch-action:pan-x pan-y}
-.narrow .card{min-width:0;width:calc(100% - 16px);padding:16px 12px}.narrow .songs{max-width:none}.narrow .song{width:calc(50% - 6px)}.narrow .card .hint.long{display:none}
+.screen{touch-action:pan-x pan-y;padding-bottom:env(safe-area-inset-bottom)}
+.narrow .card{min-width:0;width:calc(100% - 16px);padding:16px 12px}.narrow .songs{max-width:none}.narrow .songs{gap:8px}.narrow .song{width:calc(33.33% - 6px)}.narrow .song span{padding:4px 6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.narrow .lv{font-size:10px;padding:1px 5px;top:4px;right:4px}.narrow .card .hint.long,.narrow .card .hint.tc{display:none}.narrow .card .row{margin:4px 0}.narrow .card .btns{margin:10px 0}.narrow .opts{column-gap:10px}
 .opts{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px}
 .small .card{min-width:0;width:calc(100% - 16px);max-width:720px;padding:10px 14px}
 .small .card h2{font-size:18px;margin:0}.small .card>.sub,.small .card .hint.tc,.small .card .hint.long{display:none}
@@ -116,6 +116,7 @@ let drawn=false,W=360,H=640,LW=90,HIT=550,diff='normal',speed=1,offs=0;
 let master,vol=store.get('rg_vol',80),volPrev=vol||80,song=SONGS[1],bufs={},dbufs={},dgain,dsrc,comp,ac,buf,src,t0,state='title',notes,idx,stats,combo,maxc,score,held=[0,0,0,0],flash=[0,0,0,0],judge=null,pauseAt=0;
 function layout(){
  const rot=touch&&orient==='land'&&innerHeight>innerWidth;document.body.classList.toggle('rot',rot);
+ const app=$('app');app.style.width=(rot?innerHeight:innerWidth)+'px';app.style.height=(rot?innerWidth:innerHeight)+'px';
  const aw=rot?innerHeight:innerWidth,ah=rot?innerWidth:innerHeight,small=ah<560;
  document.body.classList.toggle('small',small);document.body.classList.toggle('narrow',aw<600);
  H=touch?ah-12:Math.min(ah-40,780);W=touch?Math.min(aw-12,Math.round(H*1.25)):Math.min(aw-284,Math.round(H*.6));
