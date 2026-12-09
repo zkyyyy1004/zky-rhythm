@@ -93,7 +93,7 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
   <div class="songs" id="songs"></div>
   <div class="btns" id="diff"><button data-d="easy">쉬움</button><button data-d="normal" class="on">보통</button><button data-d="hard">어려움</button></div>
   <div class="opts"><div class="row"><div class="vol" id="vol1"><button aria-label="소리 켜기/끄기">🔊</button><input type="range" min="0" max="100" aria-label="소리 크기"></div></div><div class="row tc">화면 방향 <span class="btns" style="margin:0" id="ori"><button data-o="land">가로</button><button data-o="port">세로</button></span></div>
-  <div class="row">미스하면 소리 빠지게 <button id="muf"></button></div><div class="row">타격음 <button id="hsnd"></button></div></div>
+  <div class="row">미스하면 소리 빠지게 <button id="muf"></button></div></div>
   <div class="row kb">키 배치 <span class="btns" style="margin:0" id="keyset"><button data-k="DFJK">D F J K</button><button data-k="FGHJ">F G H J</button><button data-k="SDKL">S D K L</button></span></div>
   <div class="hint tc">화면의 4개 줄을 터치! 긴 노트는 꾸욱 누르고 있기</div>
   <div class="row nick">닉네임 <input id="nick" maxlength="12" placeholder="랭킹에 올라갈 이름" autocomplete="off"></div>
@@ -215,13 +215,6 @@ document.querySelectorAll('.vol').forEach(w=>{const i=w.querySelector('input');i
 setVol(vol,true);
 function setKeys(k){KSET=k;KEYS=[...k].map(c=>'Key'+c);try{localStorage.setItem('rg_keys',k)}catch(e){}document.querySelectorAll('#keyset button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));drawn=false}
 document.querySelectorAll('#keyset button').forEach(b=>b.onclick=()=>{setKeys(b.dataset.k);b.blur()});setKeys(KSET);
-let hitsnd=store.get('rg_hitsnd',1),tickB=null;
-function hsUI(){$('hsnd').textContent=hitsnd?'ON':'OFF';$('hsnd').classList.toggle('on',!!hitsnd)}hsUI();
-$('hsnd').onclick=()=>{hitsnd=hitsnd?0:1;store.set('rg_hitsnd',hitsnd);hsUI();if(hitsnd)playTick()};
-// short soft "tok": a decaying 1.8kHz click plus a little noise, quiet enough to sit under the song
-function playTick(){if(!ac||!master)return;if(!tickB||tickB.sampleRate!==ac.sampleRate){const sr=ac.sampleRate,n=Math.floor(sr*.06);tickB=ac.createBuffer(1,n,sr);const d=tickB.getChannelData(0);
- for(let i=0;i<n;i++){const t=i/sr;d[i]=(Math.sin(2*Math.PI*1800*t)*.6+(Math.random()*2-1)*.25)*Math.exp(-t*70)}}
- const s=ac.createBufferSource(),v=ac.createGain();s.buffer=tickB;v.gain.value=.35;s.connect(v).connect(master);s.start()}
 $('muf').onclick=()=>{muffle=muffle?0:1;store.set('rg_muffle',muffle);ui()};
 document.querySelectorAll('#ori button').forEach(b=>b.onclick=()=>{orient=b.dataset.o;try{localStorage.setItem('rg_orient2',orient)}catch(e){}ui();layout()});
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sfx([[660,0,'sine']],.12);diff=b.dataset.d;loadTops(diff);document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('on',x===b))});
@@ -285,7 +278,7 @@ function hit(name,lane){
  judge={name,at:performance.now(),lane};hud();
  if(name==='MISS'){missFl[lane]=1;shake=1;if(muffle&&song.stems){const c=ac.currentTime;dgain.gain.cancelScheduledValues(c);dgain.gain.setValueAtTime(0,c);dgain.gain.setTargetAtTime(1,c+.35,.06)}
  else if(muffle&&filt){const c=ac.currentTime;filt.frequency.cancelScheduledValues(c);gain.gain.cancelScheduledValues(c);filt.frequency.setValueAtTime(500,c);filt.frequency.setTargetAtTime(20000,c+.25,.08);gain.gain.setValueAtTime(.55,c);gain.gain.setTargetAtTime(1,c+.25,.08)}}
- else{fx.push({l:lane,at:performance.now(),c:JC[name]});if(hitsnd)playTick()}
+ else fx.push({l:lane,at:performance.now(),c:JC[name]});
 }
 function hud(){$('sc').textContent=score.toLocaleString();$('cb').textContent=combo;$('mx').textContent=maxc;$('ac').textContent=accuracy().toFixed(2)}
 function accuracy(){const n=stats.PERFECT+stats.GREAT+stats.GOOD+stats.MISS;return n?(stats.PERFECT*100+stats.GREAT*70+stats.GOOD*30)/n:100}
