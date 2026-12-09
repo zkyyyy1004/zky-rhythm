@@ -188,7 +188,7 @@ let instEv=null;const standalone=matchMedia('(display-mode: standalone)').matche
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!standalone)$('inst').hidden=false});
 if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=false;
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
-if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 function countPlay(){fb(':commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/zky-rhythm-5388a/databases/(default)/documents/plays/${song.id}`,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}]})}).catch(()=>{})}
 fb('/plays?pageSize=50').then(j=>(j.documents||[]).forEach(d=>{const id=d.name.split('/').pop(),n=+(d.fields&&d.fields.n&&d.fields.n.integerValue||0),el=$('pc-'+id);if(el&&n){el.textContent='🔥 '+n.toLocaleString()+'회';el.hidden=false}})).catch(()=>{});
 function pick(i){song=SONGS[i];buf=bufs[song.id]&&(!song.stems||dbufs[song.id])?bufs[song.id]:undefined;document.querySelectorAll('.song').forEach((b,j)=>b.classList.toggle('on',j==i));
@@ -231,8 +231,10 @@ function landscape(){ // best effort: browsers in frames often refuse; CSS rotat
 }
 // play/clear counts per song+difficulty for the owner's GoatCounter stats (only loaded on the GitHub site)
 function track(kind){try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:`${kind}/${song.id}/${diff}`,title:`${kind==='play'?'플레이':'완주'} · ${song.title} · ${{easy:'쉬움',normal:'보통',hard:'어려움'}[diff]}`,event:true})}catch(e){}}
+function unlockAudio(){if(!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}
+['touchend','pointerup','keydown'].forEach(t=>addEventListener(t,unlockAudio,{passive:true}));
 function start(){
- if(!buf)return;stopPreview();ac.resume();track('play');countPlay();document.activeElement&&document.activeElement.blur();landscape();
+ if(!buf){if(song)load(song);return}stopPreview();unlockAudio();track('play');countPlay();document.activeElement&&document.activeElement.blur();landscape();
  notes=song.charts[diff].map(([t,l,len])=>({t,l,len:len||0,s:0}));idx=0; // s: 0 대기, 1 꾹 누르는 중, 2 끝
  stats={PERFECT:0,GREAT:0,GOOD:0,MISS:0};combo=maxc=score=0;judge=null;held=[0,0,0,0];fx=[];missFl=[0,0,0,0];
  ending=false;endT=notes.reduce((m,n)=>Math.max(m,n.t+n.len),0);gain.gain.cancelScheduledValues(0);gain.gain.value=1;
