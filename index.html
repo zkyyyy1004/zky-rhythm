@@ -4,6 +4,7 @@
 <link rel="artifact-thumbnail" href="og.jpg">
 <meta property="og:title" content="즈키쿠 리듬게임"><meta property="og:description" content="쿠포티파이 노래로 만든 4키 웹 리듬게임 — 쿠식이들, 쿠순이들 어서 와요!"><meta property="og:image" content="https://zkyyyy1004.github.io/zky-rhythm/og.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image">
 <script data-goatcounter="https://zky-rhythm.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1a1240"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="즈키쿠 리듬"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="즈키쿠 리듬게임. 키보드 D F J K 또는 터치로 떨어지는 노트를 맞추는 4키 세로 낙하형 웹 리듬게임. 곡 쿠식이의 꿈, 쿵즈키의 낭만, 64캐스가 빛나, 미네랄 빌드, 호리호리 호리병 중 골라 쉬움·보통·어려움 난이도로 플레이하고, 꾹 누르는 롱노트와 PERFECT·GREAT·GOOD·MISS 판정, 콤보, 점수, 랭크 결과가 있다. 휴대폰·태블릿에서는 가로 화면으로 터치 플레이. 밤하늘 보랏빛 화면에 빛나는 노트. DJMAX 같은 건반형 리듬게임.">
 <style>
 @font-face{font-family:'Paperozi';src:url('Paperlogy-7Bold.ttf') format('truetype');font-weight:100 900;font-display:swap}
@@ -67,8 +68,10 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
 .rsc{font-size:40px;font-weight:900;letter-spacing:1px;text-shadow:0 0 14px #6b5cff}
 .rtags{display:flex;gap:8px;justify-content:center;min-height:6px;margin:6px 0}.rtags span{border-radius:14px;padding:4px 14px;font-size:14px;font-weight:900;color:#1a1240}
 .rnick{margin-left:8px;font-size:14px;font-weight:700;color:#c9c4f0;white-space:nowrap}.top{display:block;padding:0 8px 6px;font-size:12px;font-style:normal;color:#ffe17a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}.narrow .top{font-size:10px;padding:0 6px 4px}.small .top{font-size:11px}
+.pbar{height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden;width:min(260px,80%);margin:6px auto 0}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd3ff,#c49bff);transition:width .15s}.pbar.done{visibility:hidden}
+#inst{margin-top:8px;font-size:13px;padding:6px 14px;min-height:36px}
 .rrank{font-size:16px;font-weight:900;color:#ffe17a;margin:2px 0}.rrank:empty{display:none}.ld{opacity:.85}.ld::after{content:'';display:inline-block;width:1.4em;text-align:left;animation:dots 1s steps(4) infinite}@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}.pc{position:absolute;left:6px;top:6px;background:#0b0a1acc;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700;color:#ffd08a}.narrow .pc{font-size:10px;padding:1px 5px;top:4px;left:4px}
-.nick input{background:#0b0a1a;color:#fff;border:1px solid #5a50c8;border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;width:190px}
+.nick input.bad{border-color:#ff6b8a;color:#ff8fb1}.nick input{background:#0b0a1a;color:#fff;border:1px solid #5a50c8;border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;width:190px}
 .lbcard{width:min(420px,calc(100% - 16px));min-width:0}#lbl{list-style:none;margin:6px 0;padding:0;text-align:left}
 #lbl li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;margin:4px 0;background:#ffffff0d}#lbl li.me{background:#6b5cff55;outline:1px solid #a99fff}
 #lbl .n{width:28px;font-weight:900;color:#a9a3d9;text-align:center}#lbl li:nth-child(1) .n{color:#ffe17a}#lbl li:nth-child(2) .n{color:#e3e6f0}#lbl li:nth-child(3) .n{color:#f0b37a}
@@ -96,7 +99,8 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
   <div class="hint tc">화면의 4개 줄을 터치! 긴 노트는 꾸욱 누르고 있기</div>
   <div class="row nick">닉네임 <input id="nick" maxlength="12" placeholder="랭킹에 올라갈 이름" autocomplete="off"></div>
   <div class="btns"><button id="start" style="font-size:18px;padding:12px 40px">▶ 시작<span class="kb"> (Enter)</span></button><button id="lbopen">🏅 랭킹</button></div>
-  <div class="hint" id="load">노래 불러오는 중…</div>
+  <div class="hint" id="load">노래 불러오는 중…</div><div class="pbar" id="pbw"><i id="pbar"></i></div>
+  <div class="inst"><button id="inst" hidden>📲 홈 화면에 앱처럼 추가</button><div class="hint" id="insthint" hidden>사파리 아래쪽 <b>공유 버튼(⬆️)</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 설치돼요</div></div>
   <div class="hint long">긴 노트는 끝까지 꾸욱!</div>
  </div></div>
  <div class="screen hidden" id="pause"><div class="card"><h2>일시정지</h2><div class="btns"><button id="resume">계속</button><button id="retry">다시 하기</button><button id="quit">처음으로</button></div></div></div>
@@ -151,9 +155,13 @@ async function ranking(r){
 }
 // each device gets its own default name (익명의 쿠식이 + 4 digits) so anonymous players can tell themselves apart
 const DEFN=(()=>{const mk=()=>'익명의 쿠식이'+String(Math.floor(1000+Math.random()*9000));try{let v=localStorage.getItem('rg_defn');if(!v){v=mk();localStorage.setItem('rg_defn',v)}return v}catch(e){return mk()}})();
-const nick=()=>($('nick').value||'').trim().slice(0,12)||DEFN;
+const nick=()=>{const v=($('nick').value||'').trim().slice(0,12);return v&&!badNick(v)?v:DEFN};
 $('nick').value=DEFN;try{const v=localStorage.getItem('rg_nick');$('nick').value=v&&v!=='익명의 쿠식이'?v:DEFN}catch(e){}
-$('nick').addEventListener('input',()=>{try{localStorage.setItem('rg_nick',$('nick').value.trim().slice(0,12))}catch(e){}});
+// block common Korean/English swear words (spaces, digits and symbols stripped so 시 1 발 / s.h.i.t don't slip through)
+const BAD=['시발','씨발','씨빨','씨바','ㅅㅂ','ㅆㅂ','쉬발','병신','븅신','ㅂㅅ','좆','존나','졸라','ㅈㄴ','개새','새끼','섀끼','ㅅㄲ','지랄','ㅈㄹ','미친놈','미친년','ㅁㅊ','닥쳐','꺼져','엿먹','애미','애비','느금','니미','보지','자지','섹스','창녀','걸레','한남충','김치녀','일베','fuck','shit','bitch','sex','porn','dick','pussy','nigger'];
+const badNick=v=>{const t=v.toLowerCase().replace(/[\s\d_.\-~!@#$%^&*()+=|\\\/,'"`:;<>?[\]{}]/g,'');return BAD.some(w=>t.includes(w))};
+$('nick').addEventListener('input',()=>{const v=$('nick').value.trim().slice(0,12);$('nick').classList.toggle('bad',badNick(v));try{if(!badNick(v))localStorage.setItem('rg_nick',v)}catch(e){}});
+$('nick').addEventListener('change',()=>{if(badNick($('nick').value)){$('nick').value=DEFN;$('nick').classList.remove('bad');$('load').textContent='그 닉네임은 쓸 수 없어요 🙅';try{localStorage.setItem('rg_nick',DEFN)}catch(e){}}});
 $('nick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()});
 let lbDiff='normal';
 function lbShow(d){lbDiff=d;document.querySelectorAll('#lbd button').forEach(b=>b.classList.toggle('on',b.dataset.d===d));
@@ -176,6 +184,11 @@ function loadTops(d){SONGS.forEach(x=>{const k=`${x.id}_${d}`,el=$('top-'+x.id),
  fb(`/scores/${k}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'players'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:1}})})
   .then(rows=>{const doc=(rows.find(r=>r.document)||{}).document,f=doc&&doc.fields;tops[k]=f?`👑 ${(f.name&&f.name.stringValue)||'익명의 쿠식이'} · ${(v=>v>=1e4?(v/1e4).toFixed(1).replace(/\.0$/,'')+'만':v.toLocaleString())(+f.score.integerValue)}`:'👑 1위 자리 비어 있음';show(tops[k])}).catch(()=>{})})}
 loadTops(diff);
+let instEv=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,iOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!standalone)$('inst').hidden=false});
+if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=false;
+$('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
+if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 function countPlay(){fb(':commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/zky-rhythm-5388a/databases/(default)/documents/plays/${song.id}`,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}]})}).catch(()=>{})}
 fb('/plays?pageSize=50').then(j=>(j.documents||[]).forEach(d=>{const id=d.name.split('/').pop(),n=+(d.fields&&d.fields.n&&d.fields.n.integerValue||0),el=$('pc-'+id);if(el&&n){el.textContent='🔥 '+n.toLocaleString()+'회';el.hidden=false}})).catch(()=>{});
 function pick(i){song=SONGS[i];buf=bufs[song.id]&&(!song.stems||dbufs[song.id])?bufs[song.id]:undefined;document.querySelectorAll('.song').forEach((b,j)=>b.classList.toggle('on',j==i));
@@ -199,11 +212,15 @@ $('muf').onclick=()=>{muffle=muffle?0:1;store.set('rg_muffle',muffle);ui()};
 document.querySelectorAll('#ori button').forEach(b=>b.onclick=()=>{orient=b.dataset.o;try{localStorage.setItem('rg_orient2',orient)}catch(e){}ui();layout()});
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sfx([[660,0,'sine']],.12);diff=b.dataset.d;loadTops(diff);document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('on',x===b))});
 function load(x){
- if(buf){$('load').textContent='준비 완료!';return}
- $('load').textContent='노래 불러오는 중…';
+ if(buf){$('load').textContent='준비 완료!';$('pbw').classList.add('done');return}
+ $('load').textContent='노래 불러오는 중… 0%';$('pbw').classList.remove('done');$('pbar').style.width='0%';const prog={};
  if(!ac){ac=new AudioContext();filt=ac.createBiquadFilter();filt.type='lowpass';filt.frequency.value=20000;gain=ac.createGain();comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;master=ac.createGain();master.gain.value=(vol/100)**2*1.2;filt.connect(gain).connect(comp).connect(master).connect(ac.destination);dgain=ac.createGain();dgain.connect(filt)}
- const get=f=>fetch(f).then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a));
- Promise.all(x.stems?[get(x.id+'_rest.mp3'),get(x.id+'_drums.mp3')]:[get(x.id+'.mp3')]).then(([b,d])=>{bufs[x.id]=b;dbufs[x.id]=d;if(song===x){buf=b;$('load').textContent='준비 완료!'}if(pvWant===x)preview(x)}).catch(e=>{if(song===x)$('load').textContent='노래를 불러오지 못했어요: '+e.message});
+ // stream the files so a progress bar can show real bytes received (songs are several MB on mobile data)
+ const show=()=>{if(song!==x)return;let l=0,t=0;for(const k in prog){l+=prog[k][0];t+=prog[k][1]}const p=t?Math.min(99,Math.floor(l/t*100)):0;$('load').textContent=`노래 불러오는 중… ${p}%`;$('pbar').style.width=p+'%'};
+ const get=f=>fetch(f).then(async r=>{const tot=+r.headers.get('content-length')||0;if(!r.body||!tot)return r.arrayBuffer();prog[f]=[0,tot];
+  const rd=r.body.getReader(),parts=[];for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);prog[f][0]+=value.length;show()}
+  const out=new Uint8Array(prog[f][0]);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out.buffer}).then(a=>ac.decodeAudioData(a));
+ Promise.all(x.stems?[get(x.id+'_rest.mp3'),get(x.id+'_drums.mp3')]:[get(x.id+'.mp3')]).then(([b,d])=>{bufs[x.id]=b;dbufs[x.id]=d;if(song===x){buf=b;$('load').textContent='준비 완료!';$('pbw').classList.add('done')}if(pvWant===x)preview(x)}).catch(e=>{if(song===x)$('load').textContent='노래를 불러오지 못했어요: '+e.message});
 }
 pick(1);
 const now=()=>ac.currentTime-t0-offs/1000;
