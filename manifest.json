@@ -1,6 +1,6 @@
 {
   "name": "즈키쿠 리듬게임",
-  "short_name": "즈키쿠 리듬",
+  "short_name": "즈키쿠 리듬게임",
   "description": "쿠포티파이 노래로 만든 4키 웹 리듬게임",
   "start_url": "./",
   "scope": "./",
