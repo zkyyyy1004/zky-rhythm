@@ -66,6 +66,7 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
 #rtitle{font-size:19px;font-weight:900;margin-bottom:6px}.pill{background:#6b5cff;border-radius:12px;padding:3px 12px;font-size:13px;font-weight:700}
 .rsc{font-size:40px;font-weight:900;letter-spacing:1px;text-shadow:0 0 14px #6b5cff}
 .rtags{display:flex;gap:8px;justify-content:center;min-height:6px;margin:6px 0}.rtags span{border-radius:14px;padding:4px 14px;font-size:14px;font-weight:900;color:#1a1240}
+.rnick{margin-left:8px;font-size:14px;font-weight:700;color:#c9c4f0;white-space:nowrap}.top{display:block;padding:0 8px 6px;font-size:12px;font-style:normal;color:#ffe17a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}.narrow .top{font-size:10px;padding:0 6px 4px}.small .top{font-size:11px}
 .rrank{font-size:16px;font-weight:900;color:#ffe17a;margin:2px 0}.rrank:empty{display:none}.ld{opacity:.85}.ld::after{content:'';display:inline-block;width:1.4em;text-align:left;animation:dots 1s steps(4) infinite}@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}.pc{position:absolute;left:6px;top:6px;background:#0b0a1acc;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700;color:#ffd08a}.narrow .pc{font-size:10px;padding:1px 5px;top:4px;left:4px}
 .nick input{background:#0b0a1a;color:#fff;border:1px solid #5a50c8;border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;width:190px}
 .lbcard{width:min(420px,calc(100% - 16px));min-width:0}#lbl{list-style:none;margin:6px 0;padding:0;text-align:left}
@@ -100,7 +101,7 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
  </div></div>
  <div class="screen hidden" id="pause"><div class="card"><h2>일시정지</h2><div class="btns"><button id="resume">계속</button><button id="retry">다시 하기</button><button id="quit">처음으로</button></div></div></div>
  <div class="screen hidden" id="result"><div class="card rcard">
-  <div class="rhead"><img id="rimg" alt=""><div><div id="rtitle"></div><span class="pill" id="rdiff"></span></div></div>
+  <div class="rhead"><img id="rimg" alt=""><div><div id="rtitle"></div><span class="pill" id="rdiff"></span><span class="rnick" id="rnick"></span></div></div>
   <div class="rank" id="rk"></div><div class="rsc" id="rsc"></div><div class="rtags" id="rtags"></div><div class="rrank" id="rrank"></div>
   <div class="rgrid"><div><span>정확도</span><b id="racc"></b></div><div><span>최대 콤보</span><b id="rmc"></b></div><div><span>최고 기록</span><b id="rbest"></b></div></div>
   <div class="rjud" id="rjud"></div><div class="btns"><button id="lbres">🏅 랭킹</button><button id="again">다시 하기</button><button id="back">처음으로</button></div><button id="share" class="on">📸 이미지 저장</button></div></div>
@@ -136,7 +137,7 @@ function layout(){
 }
 layout();addEventListener('resize',layout);
 const lv=x=>{const n=x.charts.normal;return Math.max(1,Math.min(10,Math.round(n.length/n[n.length-1][0]*2.5)))};
-$('songs').innerHTML=SONGS.map((x,i)=>`<button class="song" data-i="${i}"><img src="${x.id}.jpg" alt=""><b class="lv">보통 Lv.${lv(x)}</b><b class="pc" id="pc-${x.id}" hidden></b><span>${x.title}</span></button>`).join('');
+$('songs').innerHTML=SONGS.map((x,i)=>`<button class="song" data-i="${i}"><img src="${x.id}.jpg" alt=""><b class="lv">보통 Lv.${lv(x)}</b><b class="pc" id="pc-${x.id}" hidden></b><span>${x.title}</span><em class="top" id="top-${x.id}"></em></button>`).join('');
 const FB='https://firestore.googleapis.com/v1/projects/zky-rhythm-5388a/databases/(default)/documents',FKEY='AIzaSyBRxDho65nexnZSHEjo--lFIYHSEd_IunI';
 // Firestore over plain REST: rank per song+difficulty (each device keeps its best), play counts on song cards
 const pid=(()=>{try{let v=localStorage.getItem('rg_pid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');localStorage.setItem('rg_pid',v)}return v}catch(e){return null}})();
@@ -146,10 +147,10 @@ async function ranking(r){
  if(!pid){$('rrank').textContent='';return}const chart=`${r.song.id}_${r.diff}`,mine=Math.max(r.best,r.score);
  await fb(`/scores/${chart}/players/${pid}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{score:{integerValue:String(mine)},name:{stringValue:nick()}}})}).catch(()=>{});  // rules reject it unless it beats the stored best
  const [tot,up]=await Promise.all([cnt(chart),cnt(chart,mine)]);if(last!==r)return;
- r.rank=`🏆 ${Math.max(tot,up+1).toLocaleString()}명 중 ${(up+1).toLocaleString()}위`;$('rrank').textContent=r.rank;shurl=null;shareCard().catch(()=>{});
+ delete tops[chart];r.rank=`🏆 ${Math.max(tot,up+1).toLocaleString()}명 중 ${(up+1).toLocaleString()}위`;$('rrank').textContent=r.rank;shurl=null;shareCard().catch(()=>{});
 }
 const nick=()=>($('nick').value||'').trim().slice(0,12)||'익명의 쿠식이';
-try{$('nick').value=localStorage.getItem('rg_nick')||''}catch(e){}
+$('nick').value='익명의 쿠식이';try{$('nick').value=localStorage.getItem('rg_nick')||'익명의 쿠식이'}catch(e){}
 $('nick').addEventListener('input',()=>{try{localStorage.setItem('rg_nick',$('nick').value.trim().slice(0,12))}catch(e){}});
 $('nick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()});
 let lbDiff='normal';
@@ -167,6 +168,12 @@ function lbShow(d){lbDiff=d;document.querySelectorAll('#lbd button').forEach(b=>
  $('lb').classList.remove('hidden')}
 document.querySelectorAll('#lbd button').forEach(b=>b.onclick=()=>lbShow(b.dataset.d));
 $('lbopen').onclick=()=>lbShow(diff);$('lbres').onclick=()=>lbShow(diff);$('lbclose').onclick=()=>$('lb').classList.add('hidden');
+const tops={};
+function loadTops(d){SONGS.forEach(x=>{const k=`${x.id}_${d}`,el=$('top-'+x.id),show=v=>{if(diff===d)el.textContent=v};
+ if(tops[k]){show(tops[k]);return}show('');
+ fb(`/scores/${k}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'players'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:1}})})
+  .then(rows=>{const doc=(rows.find(r=>r.document)||{}).document,f=doc&&doc.fields;tops[k]=f?`👑 ${(f.name&&f.name.stringValue)||'익명의 쿠식이'} · ${(v=>v>=1e4?(v/1e4).toFixed(1).replace(/\.0$/,'')+'만':v.toLocaleString())(+f.score.integerValue)}`:'👑 1위 자리 비어 있음';show(tops[k])}).catch(()=>{})})}
+loadTops(diff);
 function countPlay(){fb(':commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/zky-rhythm-5388a/databases/(default)/documents/plays/${song.id}`,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}]})}).catch(()=>{})}
 fb('/plays?pageSize=50').then(j=>(j.documents||[]).forEach(d=>{const id=d.name.split('/').pop(),n=+(d.fields&&d.fields.n&&d.fields.n.integerValue||0),el=$('pc-'+id);if(el&&n){el.textContent='🔥 '+n.toLocaleString()+'회';el.hidden=false}})).catch(()=>{});
 function pick(i){song=SONGS[i];buf=bufs[song.id]&&(!song.stems||dbufs[song.id])?bufs[song.id]:undefined;document.querySelectorAll('.song').forEach((b,j)=>b.classList.toggle('on',j==i));
@@ -188,7 +195,7 @@ document.querySelectorAll('.vol').forEach(w=>{const i=w.querySelector('input');i
 setVol(vol,true);
 $('muf').onclick=()=>{muffle=muffle?0:1;store.set('rg_muffle',muffle);ui()};
 document.querySelectorAll('#ori button').forEach(b=>b.onclick=()=>{orient=b.dataset.o;try{localStorage.setItem('rg_orient2',orient)}catch(e){}ui();layout()});
-document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sfx([[660,0,'sine']],.12);diff=b.dataset.d;document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sfx([[660,0,'sine']],.12);diff=b.dataset.d;loadTops(diff);document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('on',x===b))});
 function load(x){
  if(buf){$('load').textContent='준비 완료!';return}
  $('load').textContent='노래 불러오는 중…';
@@ -260,7 +267,7 @@ function finish(){
  $('rtags').innerHTML=(stats.MISS===0?'<span style="background:#ffe17a">FULL COMBO</span>':'')+(score>best?'<span style="background:#ff8fb1">신기록!</span>':'');
  $('racc').textContent=a.toFixed(2)+'%';$('rmc').textContent=maxc;$('rbest').textContent=Math.max(best,score).toLocaleString();
  $('rjud').innerHTML=[['PERFECT','#ffe17a'],['GREAT','#7fffb0'],['GOOD','#7fd3ff'],['MISS','#ff6b8a']].map(([k,c])=>`<div><span style="color:${c}">${k}</span><b>${stats[k]}</b></div>`).join('');
- last={song,diff,score,rk,a,maxc,best,st:{...stats},nb:score>best};track('clear');$('rrank').innerHTML=score>0?'<span class="ld">🏆 순위 집계 중</span>':'';if(score>0)ranking(last).catch(()=>{if(last&&!last.rank)$('rrank').textContent=''});shurl=null;shBlob=null;setTimeout(()=>shareCard().catch(e=>console.error(e)),700);
+ last={song,diff,score,rk,a,maxc,best,st:{...stats},nb:score>best,nick:nick()};$('rnick').textContent='👤 '+last.nick;track('clear');$('rrank').innerHTML=score>0?'<span class="ld">🏆 순위 집계 중</span>':'';if(score>0)ranking(last).catch(()=>{if(last&&!last.rank)$('rrank').textContent=''});shurl=null;shBlob=null;setTimeout(()=>shareCard().catch(e=>console.error(e)),700);
  $('result').classList.remove('hidden');
 }
 let last,shurl;
@@ -279,7 +286,7 @@ async function shareCard(){
  x.save();x.beginPath();x.roundRect(20,20,120,67.5,10);x.clip();x.drawImage(im,20,20,120,67.5);x.restore();
  x.strokeStyle='#a99fff';x.lineWidth=2;x.beginPath();x.roundRect(20,20,120,67.5,10);x.stroke();
  x.textAlign='left';x.fillStyle='#fff';x.font=F(900,19);x.fillText(r.song.title,152,48);
- const dn={easy:'쉬움',normal:'보통',hard:'어려움'}[r.diff];x.font=F(700,13);const dw=x.measureText(dn).width+24;rr(152,58,dw,22,11,'#6b5cff');x.fillStyle='#fff';x.fillText(dn,164,74);
+ const dn={easy:'쉬움',normal:'보통',hard:'어려움'}[r.diff];x.font=F(700,13);const dw=x.measureText(dn).width+24;rr(152,58,dw,22,11,'#6b5cff');x.fillStyle='#fff';x.fillText(dn,164,74);x.font=F(700,13);x.fillStyle='#c9c4f0';x.fillText('👤 '+r.nick,152+dw+10,74);
  x.textAlign='center';const rc=RC[r.rk],g=x.createLinearGradient(0,110,0,195);g.addColorStop(0,'#fff');g.addColorStop(1,rc);
  x.font=F(900,96);x.shadowColor=rc;x.shadowBlur=22;x.fillStyle=g;x.fillText(r.rk,W/2,192);x.shadowBlur=0;
  x.font=F(900,40);x.fillStyle='#fff';x.shadowColor='#6b5cff';x.shadowBlur=14;x.fillText(String(r.score).padStart(7,'0'),W/2,242);x.shadowBlur=0;
