@@ -193,10 +193,10 @@ if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=fals
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 // update check: the site publishes version.json on every upload; if it differs from this page's build, offer a reload
-const BUILD='20261209123606';
+const BUILD='20261209123910';
 function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').hidden=false;$('upd').dataset.v=j.v}}).catch(()=>{})}
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.v||Date.now()))};
-checkUpd();setInterval(checkUpd,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
+checkUpd();setInterval(checkUpd,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpd();if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}});
 function countPlay(){fb(':commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/zky-rhythm-5388a/databases/(default)/documents/plays/${song.id}`,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}]})}).catch(()=>{})}
 fb('/plays?pageSize=50').then(j=>(j.documents||[]).forEach(d=>{const id=d.name.split('/').pop(),n=+(d.fields&&d.fields.n&&d.fields.n.integerValue||0),el=$('pc-'+id);if(el&&n){el.textContent='🔥 '+n.toLocaleString()+'회';el.hidden=false}})).catch(()=>{});
 function pick(i){song=SONGS[i];buf=bufs[song.id]&&(!song.stems||dbufs[song.id])?bufs[song.id]:undefined;document.querySelectorAll('.song').forEach((b,j)=>b.classList.toggle('on',j==i));
@@ -224,7 +224,7 @@ document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sfx([[660,0,
 function load(x){
  if(buf){$('load').textContent='준비 완료!';$('pbw').classList.add('done');return}
  $('load').textContent='노래 불러오는 중… 0%';$('pbw').classList.remove('done');$('pbar').style.width='0%';const prog={};
- if(!ac){ac=new AudioContext();filt=ac.createBiquadFilter();filt.type='lowpass';filt.frequency.value=20000;gain=ac.createGain();comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;master=ac.createGain();master.gain.value=(vol/100)**2*1.2;filt.connect(gain).connect(comp).connect(master).connect(ac.destination);dgain=ac.createGain();dgain.connect(filt)}
+ if(!ac)makeCtx();
  // stream the files so a progress bar can show real bytes received (songs are several MB on mobile data)
  const show=()=>{if(song!==x)return;let l=0,t=0;for(const k in prog){l+=prog[k][0];t+=prog[k][1]}const p=t?Math.min(99,Math.floor(l/t*100)):0;$('load').textContent=`노래 불러오는 중… ${p}%`;$('pbar').style.width=p+'%'};
  const get=f=>fetch(f).then(async r=>{const tot=+r.headers.get('content-length')||0;if(!r.body||!tot)return r.arrayBuffer();prog[f]=[0,tot];
@@ -241,7 +241,14 @@ function landscape(){ // best effort: browsers in frames often refuse; CSS rotat
 }
 // play/clear counts per song+difficulty for the owner's GoatCounter stats (only loaded on the GitHub site)
 function track(kind){try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:`${kind}/${song.id}/${diff}`,title:`${kind==='play'?'플레이':'완주'} · ${song.title} · ${{easy:'쉬움',normal:'보통',hard:'어려움'}[diff]}`,event:true})}catch(e){}}
-function unlockAudio(){if(!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}
+// iPhone: play through the silent switch, and if the context made before any tap stays muted, make a fresh one inside the tap
+// (decoded songs are plain AudioBuffers, so they keep working in the new context)
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function makeCtx(){ac=new AudioContext();filt=ac.createBiquadFilter();filt.type='lowpass';filt.frequency.value=20000;gain=ac.createGain();comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;master=ac.createGain();master.gain.value=(vol/100)**2*1.2;filt.connect(gain).connect(comp).connect(master).connect(ac.destination);dgain=ac.createGain();dgain.connect(filt)}
+let unlocked=false;
+function unlockAudio(){if(!ac)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(!unlocked&&ac.state!=='running'){unlocked=true;makeCtx()}else unlocked=true;
+ if(ac.state!=='running')ac.resume().catch(()=>{});try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}
 ['touchend','pointerup','keydown'].forEach(t=>addEventListener(t,unlockAudio,{passive:true}));
 function start(){
  if(!buf){if(song)load(song);return}stopPreview();unlockAudio();track('play');countPlay();document.activeElement&&document.activeElement.blur();landscape();
