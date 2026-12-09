@@ -149,8 +149,10 @@ async function ranking(r){
  const [tot,up]=await Promise.all([cnt(chart),cnt(chart,mine)]);if(last!==r)return;
  delete tops[chart];r.rank=`🏆 ${Math.max(tot,up+1).toLocaleString()}명 중 ${(up+1).toLocaleString()}위`;$('rrank').textContent=r.rank;shurl=null;shareCard().catch(()=>{});
 }
-const nick=()=>($('nick').value||'').trim().slice(0,12)||'익명의 쿠식이';
-$('nick').value='익명의 쿠식이';try{$('nick').value=localStorage.getItem('rg_nick')||'익명의 쿠식이'}catch(e){}
+// each device gets its own default name (익명의 쿠식이 + 4 digits) so anonymous players can tell themselves apart
+const DEFN=(()=>{const mk=()=>'익명의 쿠식이'+String(Math.floor(1000+Math.random()*9000));try{let v=localStorage.getItem('rg_defn');if(!v){v=mk();localStorage.setItem('rg_defn',v)}return v}catch(e){return mk()}})();
+const nick=()=>($('nick').value||'').trim().slice(0,12)||DEFN;
+$('nick').value=DEFN;try{const v=localStorage.getItem('rg_nick');$('nick').value=v&&v!=='익명의 쿠식이'?v:DEFN}catch(e){}
 $('nick').addEventListener('input',()=>{try{localStorage.setItem('rg_nick',$('nick').value.trim().slice(0,12))}catch(e){}});
 $('nick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()});
 let lbDiff='normal';
