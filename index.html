@@ -66,7 +66,13 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
 #rtitle{font-size:19px;font-weight:900;margin-bottom:6px}.pill{background:#6b5cff;border-radius:12px;padding:3px 12px;font-size:13px;font-weight:700}
 .rsc{font-size:40px;font-weight:900;letter-spacing:1px;text-shadow:0 0 14px #6b5cff}
 .rtags{display:flex;gap:8px;justify-content:center;min-height:6px;margin:6px 0}.rtags span{border-radius:14px;padding:4px 14px;font-size:14px;font-weight:900;color:#1a1240}
-.rrank{font-size:16px;font-weight:900;color:#ffe17a;margin:2px 0}.rrank:empty{display:none}.pc{position:absolute;left:6px;top:6px;background:#0b0a1acc;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700;color:#ffd08a}.narrow .pc{font-size:10px;padding:1px 5px;top:4px;left:4px}
+.rrank{font-size:16px;font-weight:900;color:#ffe17a;margin:2px 0}.rrank:empty{display:none}.ld{opacity:.85}.ld::after{content:'';display:inline-block;width:1.4em;text-align:left;animation:dots 1s steps(4) infinite}@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}.pc{position:absolute;left:6px;top:6px;background:#0b0a1acc;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700;color:#ffd08a}.narrow .pc{font-size:10px;padding:1px 5px;top:4px;left:4px}
+.nick input{background:#0b0a1a;color:#fff;border:1px solid #5a50c8;border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;width:190px}
+.lbcard{width:min(420px,calc(100% - 16px));min-width:0}#lbl{list-style:none;margin:6px 0;padding:0;text-align:left}
+#lbl li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;margin:4px 0;background:#ffffff0d}#lbl li.me{background:#6b5cff55;outline:1px solid #a99fff}
+#lbl .n{width:28px;font-weight:900;color:#a9a3d9;text-align:center}#lbl li:nth-child(1) .n{color:#ffe17a}#lbl li:nth-child(2) .n{color:#e3e6f0}#lbl li:nth-child(3) .n{color:#f0b37a}
+#lbl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}#lbl li.msg .nm{white-space:normal;text-align:center}#lbl .sc{font-weight:900;font-variant-numeric:tabular-nums}
+.narrow .nick input{width:150px}
 .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.rgrid div,.rjud div{background:#ffffff10;border-radius:12px;padding:8px 6px}
 .rgrid span{display:block;font-size:12px;color:#a9a3d9}.rgrid b{font-size:18px}
 .rjud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rjud span{display:block;font-size:12px;font-weight:900}.rjud b{font-size:20px}
@@ -87,7 +93,8 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
   <div class="row">미스하면 소리 빠지게 <button id="muf"></button></div></div>
   <div class="keys kb"><span>D</span><span>F</span><span>J</span><span>K</span></div>
   <div class="hint tc">화면의 4개 줄을 터치! 긴 노트는 꾸욱 누르고 있기</div>
-  <div class="btns"><button id="start" style="font-size:18px;padding:12px 40px">▶ 시작<span class="kb"> (Enter)</span></button></div>
+  <div class="row nick">닉네임 <input id="nick" maxlength="12" placeholder="랭킹에 올라갈 이름" autocomplete="off"></div>
+  <div class="btns"><button id="start" style="font-size:18px;padding:12px 40px">▶ 시작<span class="kb"> (Enter)</span></button><button id="lbopen">🏅 랭킹</button></div>
   <div class="hint" id="load">노래 불러오는 중…</div>
   <div class="hint long">긴 노트는 끝까지 꾸욱!</div>
  </div></div>
@@ -96,7 +103,9 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
   <div class="rhead"><img id="rimg" alt=""><div><div id="rtitle"></div><span class="pill" id="rdiff"></span></div></div>
   <div class="rank" id="rk"></div><div class="rsc" id="rsc"></div><div class="rtags" id="rtags"></div><div class="rrank" id="rrank"></div>
   <div class="rgrid"><div><span>정확도</span><b id="racc"></b></div><div><span>최대 콤보</span><b id="rmc"></b></div><div><span>최고 기록</span><b id="rbest"></b></div></div>
-  <div class="rjud" id="rjud"></div><div class="btns"><button id="again">다시 하기</button><button id="back">처음으로</button></div><button id="share" class="on">📸 이미지 저장</button></div></div>
+  <div class="rjud" id="rjud"></div><div class="btns"><button id="lbres">🏅 랭킹</button><button id="again">다시 하기</button><button id="back">처음으로</button></div><button id="share" class="on">📸 이미지 저장</button></div></div>
+ <div class="screen hidden" id="lb"><div class="card lbcard"><h2 id="lbt">랭킹</h2><div class="btns" id="lbd"><button data-d="easy">쉬움</button><button data-d="normal">보통</button><button data-d="hard">어려움</button></div>
+  <ol id="lbl"></ol><div class="hint" id="lbme"></div><div class="btns"><button id="lbclose">닫기</button></div></div></div>
  <div class="screen hidden" id="sharebox"><div class="card"><h2>결과 이미지</h2><img id="shimg" alt="결과 이미지" style="width:100%;max-width:600px;border-radius:12px;display:block;margin:10px auto"><div class="hint" id="shhint">📱 이미지를 꾹 눌러서 '사진에 저장' 하면 돼요</div><div class="btns"><button id="shsave" class="on">저장 · 공유</button><button id="shclose">닫기</button></div></div></div>
 </div>
 <script>
@@ -134,11 +143,30 @@ const pid=(()=>{try{let v=localStorage.getItem('rg_pid');if(!v){v=(crypto.random
 const fb=(path,opt)=>fetch(`${FB}${path}${path.includes('?')?'&':'?'}key=${FKEY}`,opt).then(r=>r.ok?r.json():Promise.reject(r.status));
 const cnt=(chart,above)=>fb(`/scores/${chart}:runAggregationQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:Object.assign({from:[{collectionId:'players'}]},above==null?{}:{where:{fieldFilter:{field:{fieldPath:'score'},op:'GREATER_THAN',value:{integerValue:String(above)}}}}),aggregations:[{alias:'n',count:{}}]}})}).then(a=>+a[0].result.aggregateFields.n.integerValue);
 async function ranking(r){
- if(!pid)return;const chart=`${r.song.id}_${r.diff}`,mine=Math.max(r.best,r.score);
- await fb(`/scores/${chart}/players/${pid}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{score:{integerValue:String(mine)}}})}).catch(()=>{});  // rules reject it unless it beats the stored best
+ if(!pid){$('rrank').textContent='';return}const chart=`${r.song.id}_${r.diff}`,mine=Math.max(r.best,r.score);
+ await fb(`/scores/${chart}/players/${pid}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{score:{integerValue:String(mine)},name:{stringValue:nick()}}})}).catch(()=>{});  // rules reject it unless it beats the stored best
  const [tot,up]=await Promise.all([cnt(chart),cnt(chart,mine)]);if(last!==r)return;
  r.rank=`🏆 ${Math.max(tot,up+1).toLocaleString()}명 중 ${(up+1).toLocaleString()}위`;$('rrank').textContent=r.rank;shurl=null;shareCard().catch(()=>{});
 }
+const nick=()=>($('nick').value||'').trim().slice(0,12)||'익명의 쿠식이';
+try{$('nick').value=localStorage.getItem('rg_nick')||''}catch(e){}
+$('nick').addEventListener('input',()=>{try{localStorage.setItem('rg_nick',$('nick').value.trim().slice(0,12))}catch(e){}});
+$('nick').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()});
+let lbDiff='normal';
+function lbShow(d){lbDiff=d;document.querySelectorAll('#lbd button').forEach(b=>b.classList.toggle('on',b.dataset.d===d));
+ $('lbt').textContent='🏅 '+song.title;$('lbme').textContent='';const ol=$('lbl');ol.innerHTML='<li class="msg"><span class="nm">불러오는 중…</span></li>';
+ const chart=`${song.id}_${d}`;
+ fb(`/scores/${chart}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'players'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:10}})}).then(rows=>{
+  const docs=rows.filter(r=>r.document).map(r=>r.document);ol.innerHTML='';
+  if(!docs.length){ol.innerHTML='<li class="msg"><span class="nm">아직 기록이 없어요. 첫 번째 주인공이 되어보세요!</span></li>';return}
+  docs.forEach((doc,i)=>{const li=document.createElement('li'),f=doc.fields||{};if(doc.name.split('/').pop()===pid)li.className='me';
+   li.innerHTML='<span class="n"></span><span class="nm"></span><span class="sc"></span>';li.children[0].textContent=i<3?['🥇','🥈','🥉'][i]:i+1;
+   li.children[1].textContent=(f.name&&f.name.stringValue)||'익명의 쿠식이';li.children[2].textContent=(+(f.score&&f.score.integerValue||0)).toLocaleString();ol.appendChild(li)});
+  if(!docs.some(doc=>doc.name.split('/').pop()===pid))$('lbme').textContent='내 기록은 TOP 10 밖이에요. 도전!';
+ }).catch(()=>{ol.innerHTML='<li class="msg"><span class="nm">랭킹을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</span></li>'});
+ $('lb').classList.remove('hidden')}
+document.querySelectorAll('#lbd button').forEach(b=>b.onclick=()=>lbShow(b.dataset.d));
+$('lbopen').onclick=()=>lbShow(diff);$('lbres').onclick=()=>lbShow(diff);$('lbclose').onclick=()=>$('lb').classList.add('hidden');
 function countPlay(){fb(':commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/zky-rhythm-5388a/databases/(default)/documents/plays/${song.id}`,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}]})}).catch(()=>{})}
 fb('/plays?pageSize=50').then(j=>(j.documents||[]).forEach(d=>{const id=d.name.split('/').pop(),n=+(d.fields&&d.fields.n&&d.fields.n.integerValue||0),el=$('pc-'+id);if(el&&n){el.textContent='🔥 '+n.toLocaleString()+'회';el.hidden=false}})).catch(()=>{});
 function pick(i){song=SONGS[i];buf=bufs[song.id]&&(!song.stems||dbufs[song.id])?bufs[song.id]:undefined;document.querySelectorAll('.song').forEach((b,j)=>b.classList.toggle('on',j==i));
@@ -181,6 +209,7 @@ function start(){
  if(!buf)return;stopPreview();ac.resume();track('play');countPlay();document.activeElement&&document.activeElement.blur();landscape();
  notes=song.charts[diff].map(([t,l,len])=>({t,l,len:len||0,s:0}));idx=0; // s: 0 대기, 1 꾹 누르는 중, 2 끝
  stats={PERFECT:0,GREAT:0,GOOD:0,MISS:0};combo=maxc=score=0;judge=null;held=[0,0,0,0];fx=[];missFl=[0,0,0,0];
+ ending=false;endT=notes.reduce((m,n)=>Math.max(m,n.t+n.len),0);gain.gain.cancelScheduledValues(0);gain.gain.value=1;
  play(-2);state='play';['title','pause','result'].forEach(s=>$(s).classList.add('hidden'));
  $('df').textContent={easy:'쉬움',normal:'보통',hard:'어려움'}[diff];hud();
 }
@@ -231,7 +260,7 @@ function finish(){
  $('rtags').innerHTML=(stats.MISS===0?'<span style="background:#ffe17a">FULL COMBO</span>':'')+(score>best?'<span style="background:#ff8fb1">신기록!</span>':'');
  $('racc').textContent=a.toFixed(2)+'%';$('rmc').textContent=maxc;$('rbest').textContent=Math.max(best,score).toLocaleString();
  $('rjud').innerHTML=[['PERFECT','#ffe17a'],['GREAT','#7fffb0'],['GOOD','#7fd3ff'],['MISS','#ff6b8a']].map(([k,c])=>`<div><span style="color:${c}">${k}</span><b>${stats[k]}</b></div>`).join('');
- last={song,diff,score,rk,a,maxc,best,st:{...stats},nb:score>best};track('clear');$('rrank').textContent='';if(score>0)ranking(last).catch(()=>{});shurl=null;shBlob=null;setTimeout(()=>shareCard().catch(e=>console.error(e)),700);
+ last={song,diff,score,rk,a,maxc,best,st:{...stats},nb:score>best};track('clear');$('rrank').innerHTML=score>0?'<span class="ld">🏆 순위 집계 중</span>':'';if(score>0)ranking(last).catch(()=>{if(last&&!last.rank)$('rrank').textContent=''});shurl=null;shBlob=null;setTimeout(()=>shareCard().catch(e=>console.error(e)),700);
  $('result').classList.remove('hidden');
 }
 let last,shurl;
@@ -281,6 +310,7 @@ $('shsave').onclick=()=>{const f=shBlob&&new File([shBlob],fname(),{type:'image/
  if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')$('shhint').textContent=CAP});else if(inApp)$('shhint').textContent=CAP;else download()};
 const PAUSE=['Escape','KeyP'];
 addEventListener('keydown',e=>{
+ if(e.target.id==='nick')return;  // typing a nickname must not start the game or hit notes
  if(e.code==='Space'&&state!=='title')e.preventDefault();
  if(e.repeat){if(KEYS.includes(e.code)||PAUSE.includes(e.code))e.preventDefault();return}
  const l=KEYS.indexOf(e.code);
@@ -303,7 +333,7 @@ const toTitle=()=>{state='title';['pause','result'].forEach(s=>$(s).classList.ad
 $('quit').onclick=toTitle;$('back').onclick=toTitle;
 const JC={PERFECT:'#ffe17a',GREAT:'#7fffb0',GOOD:'#7fd3ff',MISS:'#ff6b8a'};
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
-let lastF=0;
+let lastF=0,ending=false,endT=0;
 function holdFx(l,pn){const cx=l*LW+LW/2,r=LW*.75,gr=g.createRadialGradient(cx,HIT,0,cx,HIT,r);
  gr.addColorStop(0,'#fff6c8ee');gr.addColorStop(.35,'#ffe17a99');gr.addColorStop(1,'#ffe17a00');g.fillStyle=gr;g.fillRect(cx-r,HIT-r,r*2,r*1.15);
  g.fillStyle='#ffe17a';g.fillRect(l*LW+4,HIT-3,LW-8,6);
@@ -327,6 +357,8 @@ function draw(ts){
  if(state==='title'||!notes)return;
  const t=state==='pause'?pauseAt-offs/1000:now(),pps=600*speed*H/640,nh=Math.max(14,H*.03);
  while(idx<notes.length&&notes[idx].s===2)idx++;
+ if(state==='play'&&!ending&&idx>=notes.length&&t>endT+1.5){ending=true;gain.gain.cancelScheduledValues(ac.currentTime);gain.gain.setTargetAtTime(0,ac.currentTime,.25);
+  setTimeout(()=>{if(state!=='play')return;src.onended=null;try{src.stop();dsrc&&dsrc.stop()}catch(e){}finish()},1000)}
  for(let i=idx;i<notes.length;i++){
   const n=notes[i];if(n.s===2)continue;
   if(state==='play'){
