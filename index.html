@@ -70,6 +70,7 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
 .rnick{margin-left:8px;font-size:14px;font-weight:700;color:#c9c4f0;white-space:nowrap}.top{display:block;padding:0 8px 6px;font-size:12px;font-style:normal;color:#ffe17a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}.narrow .top{font-size:10px;padding:0 6px 4px}.small .top{font-size:11px}
 .pbar{height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden;width:min(260px,80%);margin:6px auto 0}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd3ff,#c49bff);transition:width .15s}.pbar.done{visibility:hidden}
 #inst{margin-top:8px;font-size:13px;padding:6px 14px;min-height:36px}
+#upd{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:50;background:#ffe17a;color:#1a1240;border:0;font-weight:900;box-shadow:0 6px 24px #000a;animation:upd 1.6s ease-in-out infinite}@keyframes upd{50%{transform:translateX(-50%) scale(1.05)}}
 .rrank{font-size:16px;font-weight:900;color:#ffe17a;margin:2px 0}.rrank:empty{display:none}.ld{opacity:.85}.ld::after{content:'';display:inline-block;width:1.4em;text-align:left;animation:dots 1s steps(4) infinite}@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}.pc{position:absolute;left:6px;top:6px;background:#0b0a1acc;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700;color:#ffd08a}.narrow .pc{font-size:10px;padding:1px 5px;top:4px;left:4px}
 .nick input.bad{border-color:#ff6b8a;color:#ff8fb1}.nick input{background:#0b0a1a;color:#fff;border:1px solid #5a50c8;border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;width:190px}
 .lbcard{width:min(420px,calc(100% - 16px));min-width:0}#lbl{list-style:none;margin:6px 0;padding:0;text-align:left}
@@ -84,6 +85,7 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
 .touch .panel{display:none}.touch .screen{backdrop-filter:none;background:#0b0a1aee}.touch #bgimg{filter:brightness(.3)}.touch .kb{display:none}body:not(.touch) .tc{display:none}
 .small .card{padding:12px 20px}.small .card .cover{display:none}.small .rank{font-size:60px;margin:4px 0 0}.small .rsc{font-size:28px}.small .rhead img{width:90px}.small .rgrid{margin:6px 0}
 </style></head><body>
+<button id="upd" hidden>🔄 새 버전이 있어요! 업데이트</button>
 <div id="app"><div id="bgimg"></div>
  <div class="panel"><img class="cover" id="pimg" alt=""><h1 id="pt"></h1><div class="sub"><span id="pa"></span><span id="bpm"></span> BPM</div>
   <div class="stat">점수 <b id="sc">0</b><br>콤보 <b id="cb">0</b> · 최대 <span id="mx">0</span><br>정확도 <span id="ac">100.00</span>%<br>난이도 <span id="df"></span></div>
@@ -190,6 +192,11 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!stand
 if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=false;
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
+// update check: the site publishes version.json on every upload; if it differs from this page's build, offer a reload
+const BUILD='20261209123606';
+function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').hidden=false;$('upd').dataset.v=j.v}}).catch(()=>{})}
+$('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.v||Date.now()))};
+checkUpd();setInterval(checkUpd,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
 function countPlay(){fb(':commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/zky-rhythm-5388a/databases/(default)/documents/plays/${song.id}`,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}]})}).catch(()=>{})}
 fb('/plays?pageSize=50').then(j=>(j.documents||[]).forEach(d=>{const id=d.name.split('/').pop(),n=+(d.fields&&d.fields.n&&d.fields.n.integerValue||0),el=$('pc-'+id);if(el&&n){el.textContent='🔥 '+n.toLocaleString()+'회';el.hidden=false}})).catch(()=>{});
 function pick(i){song=SONGS[i];buf=bufs[song.id]&&(!song.stems||dbufs[song.id])?bufs[song.id]:undefined;document.querySelectorAll('.song').forEach((b,j)=>b.classList.toggle('on',j==i));
