@@ -37,7 +37,7 @@ canvas{display:block;border-radius:10px}
 #bgimg{transition:background-image .3s}
 .song.on{border-color:#a99fff;background:#6b5cff;box-shadow:0 0 18px #6b5cff88}
 .screen{touch-action:pan-x pan-y;padding-bottom:env(safe-area-inset-bottom)}
-.narrow .card{min-width:0;width:calc(100% - 16px);padding:16px 12px}.narrow .songs{max-width:none}.narrow .songs{gap:8px}.narrow .song{width:calc(33.33% - 6px)}.songs.scroll{overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px}.songs.scroll.more{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}#morehint{display:none;margin:2px 0 0}.songs.scroll+#morehint{display:block}.songs.scroll:not(.more)+#morehint{visibility:hidden}.narrow .song span{padding:4px 6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.narrow .lv{font-size:10px;padding:1px 5px;top:4px;right:4px}.narrow .card .hint.long,.narrow .card .hint.tc{display:none}.narrow .card .row{margin:4px 0}.narrow .card .btns{margin:10px 0}.narrow .opts{column-gap:10px}
+.narrow .card{min-width:0;width:calc(100% - 16px);padding:16px 12px}.narrow .songs{max-width:none}.narrow .songs{gap:8px}.narrow .song{width:calc(33.33% - 6px)}.songs.scroll{overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px}.songs.scroll.more{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}#morehint{display:none;margin:2px 0 0}.songs.scroll+#morehint{display:block}.songs.scroll:not(.more)+#morehint{visibility:hidden}.narrow .song span{padding:4px 6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.narrow .lv{font-size:9px;padding:2px 4px;top:0;margin-top:calc(56.25% - 17px);right:3px}.narrow .card .hint.long,.narrow .card .hint.tc{display:none}.narrow .card .row{margin:4px 0}.narrow .card .btns{margin:10px 0}.narrow .opts{column-gap:10px}
 .opts{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px}
 .small .card{min-width:0;width:calc(100% - 16px);max-width:720px;padding:10px 14px}
 .small .card h2{font-size:18px;margin:0}.small .card>.sub,.small .card .hint.tc,.small .card .hint.long{display:none}
@@ -212,7 +212,7 @@ if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=fals
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 // update check: the site publishes version.json on every upload; if it differs from this page's build, offer a reload
-const BUILD='20261209203406';
+const BUILD='20261209203609';
 function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').hidden=false;$('upd').dataset.v=j.v;autoUpd()}}).catch(()=>{})}
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.v||Date.now()))};
 // 홈 화면에 있을 때만 알아서 새로고침 (플레이·랭킹·닉네임 입력 중엔 버튼만). 같은 버전은 한 번만 시도해 무한 새로고침 방지
