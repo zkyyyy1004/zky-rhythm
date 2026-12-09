@@ -253,11 +253,13 @@ async function shareCard(){
 const inApp=/NAVER|KAKAOTALK|chzzk|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
 const CAP='앱 안에서는 사진 저장이 막혀 있을 수 있어요. 이미지를 꾹 눌러보고, 안 되면 지금 화면을 캡처해 주세요! 📸';
 const mobileSave=()=>inApp||touch||window.self!==window.top||/iPhone|iPad|iPod|Android/.test(navigator.userAgent);
-const download=()=>{const a=document.createElement('a');a.href=shurl;a.download=`zky-rhythm-${last.song.id}-${last.diff}.png`;document.body.appendChild(a);a.click();a.remove()};
+// date+time in the name so saving the same song twice doesn't overwrite
+const fname=()=>{const d=new Date(),p=v=>String(v).padStart(2,'0');return `zky-rhythm-${last.song.id}-${last.diff}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.png`};
+const download=()=>{const a=document.createElement('a');a.href=shurl;a.download=fname();document.body.appendChild(a);a.click();a.remove()};
 $('share').onclick=()=>{const go=()=>{if(mobileSave()){$('shimg').src=shurl;if(inApp)$('shhint').textContent=CAP;$('sharebox').classList.remove('hidden')}else{download();$('share').textContent='✔ 저장했어요!';setTimeout(()=>$('share').textContent='📸 이미지 저장',1800)}};
  shurl?go():shareCard().then(go).catch(e=>{console.error(e);$('share').textContent='⚠ 저장 실패: '+e.message})};
 $('shclose').onclick=()=>$('sharebox').classList.add('hidden');
-$('shsave').onclick=()=>{const f=shBlob&&new File([shBlob],`zky-rhythm-${last.song.id}-${last.diff}.png`,{type:'image/png'});
+$('shsave').onclick=()=>{const f=shBlob&&new File([shBlob],fname(),{type:'image/png'});
  if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')$('shhint').textContent=CAP});else if(inApp)$('shhint').textContent=CAP;else download()};
 const PAUSE=['Escape','KeyP'];
 addEventListener('keydown',e=>{
