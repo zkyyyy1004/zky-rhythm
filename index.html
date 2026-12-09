@@ -3,6 +3,7 @@
 <title>즈키쿠 리듬게임</title>
 <link rel="artifact-thumbnail" href="og.jpg">
 <meta property="og:title" content="즈키쿠 리듬게임"><meta property="og:description" content="쿠포티파이 노래로 만든 4키 웹 리듬게임 — 쿠식이들, 쿠순이들 어서 와요!"><meta property="og:image" content="https://zkyyyy1004.github.io/zky-rhythm/og.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image">
+<script data-goatcounter="https://zky-rhythm.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <meta name="claude:search" content="즈키쿠 리듬게임. 키보드 D F J K 또는 터치로 떨어지는 노트를 맞추는 4키 세로 낙하형 웹 리듬게임. 곡 쿠식이의 꿈, 쿵즈키의 낭만, 64캐스가 빛나, 미네랄 빌드, 호리호리 호리병 중 골라 쉬움·보통·어려움 난이도로 플레이하고, 꾹 누르는 롱노트와 PERFECT·GREAT·GOOD·MISS 판정, 콤보, 점수, 랭크 결과가 있다. 휴대폰·태블릿에서는 가로 화면으로 터치 플레이. 밤하늘 보랏빛 화면에 빛나는 노트. DJMAX 같은 건반형 리듬게임.">
 <style>
 @font-face{font-family:'Paperozi';src:url('Paperlogy-7Bold.ttf') format('truetype');font-weight:100 900;font-display:swap}
@@ -160,8 +161,10 @@ function landscape(){ // best effort: browsers in frames often refuse; CSS rotat
  try{const p=document.fullscreenElement?Promise.resolve():(el.requestFullscreen||el.webkitRequestFullscreen).call(el);
   Promise.resolve(p).then(()=>screen.orientation&&screen.orientation.lock(orient==='land'?'landscape':'portrait')).catch(()=>{}).finally(()=>setTimeout(layout,300))}catch(e){}
 }
+// play/clear counts per song+difficulty for the owner's GoatCounter stats (only loaded on the GitHub site)
+function track(kind){try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:`${kind}/${song.id}/${diff}`,title:`${kind==='play'?'플레이':'완주'} · ${song.title} · ${{easy:'쉬움',normal:'보통',hard:'어려움'}[diff]}`,event:true})}catch(e){}}
 function start(){
- if(!buf)return;stopPreview();ac.resume();document.activeElement&&document.activeElement.blur();landscape();
+ if(!buf)return;stopPreview();ac.resume();track('play');document.activeElement&&document.activeElement.blur();landscape();
  notes=song.charts[diff].map(([t,l,len])=>({t,l,len:len||0,s:0}));idx=0; // s: 0 대기, 1 꾹 누르는 중, 2 끝
  stats={PERFECT:0,GREAT:0,GOOD:0,MISS:0};combo=maxc=score=0;judge=null;held=[0,0,0,0];fx=[];missFl=[0,0,0,0];
  play(-2);state='play';['title','pause','result'].forEach(s=>$(s).classList.add('hidden'));
@@ -214,7 +217,7 @@ function finish(){
  $('rtags').innerHTML=(stats.MISS===0?'<span style="background:#ffe17a">FULL COMBO</span>':'')+(score>best?'<span style="background:#ff8fb1">신기록!</span>':'');
  $('racc').textContent=a.toFixed(2)+'%';$('rmc').textContent=maxc;$('rbest').textContent=Math.max(best,score).toLocaleString();
  $('rjud').innerHTML=[['PERFECT','#ffe17a'],['GREAT','#7fffb0'],['GOOD','#7fd3ff'],['MISS','#ff6b8a']].map(([k,c])=>`<div><span style="color:${c}">${k}</span><b>${stats[k]}</b></div>`).join('');
- last={song,diff,score,rk,a,maxc,best,st:{...stats},nb:score>best};shurl=null;shBlob=null;setTimeout(()=>shareCard().catch(e=>console.error(e)),700);
+ last={song,diff,score,rk,a,maxc,best,st:{...stats},nb:score>best};track('clear');shurl=null;shBlob=null;setTimeout(()=>shareCard().catch(e=>console.error(e)),700);
  $('result').classList.remove('hidden');
 }
 let last,shurl;
