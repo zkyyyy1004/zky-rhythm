@@ -27,12 +27,12 @@ canvas{display:block;border-radius:10px}
 .cover{width:220px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;box-shadow:0 8px 30px #6b5cff55}
 #bgimg{position:absolute;inset:0;background:center/cover no-repeat;filter:blur(6px) brightness(.35);transform:scale(1.05);z-index:-1}
 #app{isolation:isolate}
-.songs{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;max-width:684px;margin:0 auto}
-.song{background:none;border:2px solid #3a3380;border-radius:12px;padding:0;overflow:hidden;width:220px;text-align:left}
+.songs{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;max-width:836px;margin:0 auto}
+.song{background:none;border:2px solid #3a3380;border-radius:12px;padding:0;overflow:hidden;width:200px;text-align:left}
 .song img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;filter:grayscale(1) brightness(.6);transition:filter .25s}
 .song:not(.on){color:#9a96b8}.song.on img{filter:none}
 .song span{display:block;padding:6px 10px;font-weight:700}
-.song{position:relative}.lv{position:absolute;top:6px;right:6px;background:#0b0a1acc;border:1px solid #a99fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
+.song{position:relative}.st{display:block;width:5.2em;height:1.04em;background:linear-gradient(90deg,#ffd84a var(--p),#ffffff45 var(--p));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z'/%3E%3C/svg%3E") 0 0/1.04em 1.04em repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z'/%3E%3C/svg%3E") 0 0/1.04em 1.04em repeat-x}.lv{position:absolute;top:6px;right:6px;background:#0b0a1acc;border:1px solid #a99fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
 .song.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
 #bgimg{transition:background-image .3s}
 .song.on{border-color:#a99fff;background:#6b5cff;box-shadow:0 0 18px #6b5cff88}
@@ -141,8 +141,10 @@ let orient=(()=>{try{return localStorage.getItem('rg_orient2')||'port'}catch(e){
 let drawn=false,W=360,H=640,LW=90,HIT=550,diff='normal',speed=1,offs=store.get('rg_offs',0);
 let master,vol=store.get('rg_vol',80),volPrev=vol||80,song=SONGS[1],bufs={},dbufs={},dgain,dsrc,comp,ac,buf,src,t0,state='title',notes,idx,stats,combo,maxc,score,held=[0,0,0,0],flash=[0,0,0,0],judge=null,pauseAt=0;
 function fitSongs(){const gs=$('songs'),c=gs&&gs.children;if(!c||!c.length)return;gs.style.maxHeight='';
- const on=c.length>6;gs.classList.toggle('scroll',on);if(!on)return;
- const top=gs.getBoundingClientRect().top;gs.style.maxHeight=Math.round(c[3].getBoundingClientRect().bottom-top+28)+'px';moreFade()}
+ gs.classList.remove('scroll');let cols=1;while(cols<c.length&&c[cols].offsetTop===c[0].offsetTop)cols++;
+ const on=c.length>cols*2;gs.classList.toggle('scroll',on);if(!on)return;
+ const top=gs.getBoundingClientRect().top;gs.style.maxHeight=Math.round(c[cols].getBoundingClientRect().bottom-top+28)+'px';moreFade()}
+function showLv(){SONGS.forEach(x=>{const v=lv(x),el=$('lv-'+x.id);if(el){el.innerHTML=`<span class="st" style="--p:${v*10}%"></span>`;el.title='Lv.'+v}})}
 function moreFade(){const gs=$('songs');gs.classList.toggle('more',gs.scrollTop+gs.clientHeight<gs.scrollHeight-4)}
 function layout(){
  const rot=touch&&orient==='land'&&innerHeight>innerWidth;document.body.classList.toggle('rot',rot);
@@ -155,9 +157,9 @@ function layout(){
  fitSongs();
 }
 layout();addEventListener('resize',layout);
-const lv=x=>{const n=x.charts.normal;return Math.max(1,Math.min(10,Math.round(n.length/n[n.length-1][0]*2.5)))};
-$('songs').innerHTML=SONGS.map((x,i)=>`<button class="song" data-i="${i}"><img src="${x.id}.jpg" alt=""><b class="lv">보통 Lv.${lv(x)}</b><b class="pc" id="pc-${x.id}" hidden></b><span>${x.title}</span><em class="top" id="top-${x.id}"></em></button>`).join('');
-$('songs').addEventListener('scroll',moreFade,{passive:true});$('songs').querySelectorAll('img').forEach(im=>im.addEventListener('load',fitSongs,{once:true}));fitSongs();
+const lv=(x,d=diff)=>{const n=x.charts[d];return Math.max(1,Math.min(10,Math.round(n.length/n[n.length-1][0]*1.8)))};
+$('songs').innerHTML=SONGS.map((x,i)=>`<button class="song" data-i="${i}"><img src="${x.id}.jpg" alt=""><b class="lv" id="lv-${x.id}"></b><b class="pc" id="pc-${x.id}" hidden></b><span>${x.title}</span><em class="top" id="top-${x.id}"></em></button>`).join('');
+showLv();$('songs').addEventListener('scroll',moreFade,{passive:true});$('songs').querySelectorAll('img').forEach(im=>im.addEventListener('load',fitSongs,{once:true}));fitSongs();
 const FB='https://firestore.googleapis.com/v1/projects/zky-rhythm-5388a/databases/(default)/documents',FKEY='AIzaSyBRxDho65nexnZSHEjo--lFIYHSEd_IunI';
 // Firestore over plain REST: rank per song+difficulty (each device keeps its best), play counts on song cards
 const pid=(()=>{try{let v=localStorage.getItem('rg_pid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');localStorage.setItem('rg_pid',v)}return v}catch(e){return null}})();
@@ -206,7 +208,7 @@ if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=fals
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 // update check: the site publishes version.json on every upload; if it differs from this page's build, offer a reload
-const BUILD='20261209200926';
+const BUILD='20261209201509';
 function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').hidden=false;$('upd').dataset.v=j.v;autoUpd()}}).catch(()=>{})}
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.v||Date.now()))};
 // 홈 화면에 있을 때만 알아서 새로고침 (플레이·랭킹·닉네임 입력 중엔 버튼만). 같은 버전은 한 번만 시도해 무한 새로고침 방지
@@ -239,7 +241,7 @@ function setKeys(k){KSET=k;KEYS=[...k].map(c=>'Key'+c);try{localStorage.setItem(
 document.querySelectorAll('#keyset button').forEach(b=>b.onclick=()=>{setKeys(b.dataset.k);b.blur()});setKeys(KSET);
 $('muf').onclick=()=>{muffle=muffle?0:1;store.set('rg_muffle',muffle);ui()};
 document.querySelectorAll('#ori button').forEach(b=>b.onclick=()=>{orient=b.dataset.o;try{localStorage.setItem('rg_orient2',orient)}catch(e){}ui();layout()});
-document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sfx([[660,0,'sine']],.12);diff=b.dataset.d;loadTops(diff);document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{sfx([[660,0,'sine']],.12);diff=b.dataset.d;loadTops(diff);showLv();document.querySelectorAll('#diff button').forEach(x=>x.classList.toggle('on',x===b))});
 function load(x){
  if(buf){$('load').textContent='준비 완료!';$('pbw').classList.add('done');return}
  $('load').textContent='노래 불러오는 중… 0%';$('pbw').classList.remove('done');$('pbar').style.width='0%';const prog={};
