@@ -74,7 +74,7 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
 #start{background:#ffe17a;color:#1a1240;border-color:#fff3b8;font-weight:900;box-shadow:0 4px 0 #b8902a}#start:hover{background:#fff0a8}#start:active{transform:translateY(3px);box-shadow:0 1px 0 #b8902a}
 .rrank{font-size:16px;font-weight:900;color:#ffe17a;margin:2px 0}.rrank:empty{display:none}.ld{opacity:.85}.ld::after{content:'';display:inline-block;width:1.4em;text-align:left;animation:dots 1s steps(4) infinite}@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}.pc{position:absolute;left:6px;top:6px;background:#0b0a1acc;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700;color:#ffd08a}.narrow .pc{font-size:10px;padding:1px 5px;top:4px;left:4px}
 .nick input.bad{border-color:#ff6b8a;color:#ff8fb1}.nick input{background:#0b0a1a;color:#fff;border:1px solid #5a50c8;border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;width:190px}
-#sbeat{display:block;width:120px;height:120px;border-radius:50%;margin:14px auto;font-size:22px;font-weight:900;touch-action:manipulation}#sbeat.hit{transform:scale(.9);background:#ffe17a;color:#1a1240}.lbcard{width:min(420px,calc(100% - 16px));min-width:0}#lbl{list-style:none;margin:6px 0;padding:0;text-align:left}
+#spv{border-radius:8px;background:#0b0a1a;border:1px solid #3a3380;margin-right:12px}.spd{align-items:center;justify-content:center}.sec{font-weight:800;margin:12px 0 2px;color:#ffe17a}#sbeat{display:block;width:96px;height:96px;border-radius:50%;margin:14px auto;font-size:22px;font-weight:900;touch-action:manipulation}#sbeat.hit{transform:scale(.9);background:#ffe17a;color:#1a1240}.lbcard{width:min(420px,calc(100% - 16px));min-width:0}#lbl{list-style:none;margin:6px 0;padding:0;text-align:left}
 #lbl li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;margin:4px 0;background:#ffffff0d}#lbl li.me{background:#6b5cff55;outline:1px solid #a99fff}
 #lbl .n{width:28px;font-weight:900;color:#a9a3d9;text-align:center}#lbl li:nth-child(1) .n{color:#ffe17a}#lbl li:nth-child(2) .n{color:#e3e6f0}#lbl li:nth-child(3) .n{color:#f0b37a}
 #lbl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}#lbl li.msg .nm{white-space:normal;text-align:center}#lbl .sc{font-weight:900;font-variant-numeric:tabular-nums}
@@ -97,7 +97,7 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
   <div class="songs" id="songs"></div><div class="hint" id="morehint">↓ 아래로 내려서 더 보기</div>
   <div class="btns" id="diff"><button data-d="easy">쉬움</button><button data-d="normal" class="on">보통</button><button data-d="hard">어려움</button></div>
   <div class="opts"><div class="row"><div class="vol" id="vol1"><button aria-label="소리 켜기/끄기">🔊</button><input type="range" min="0" max="100" aria-label="소리 크기"></div></div><div class="row tc">화면 방향 <span class="btns" style="margin:0" id="ori"><button data-o="land">가로</button><button data-o="port">세로</button></span></div>
-  <div class="row">미스하면 소리 빠지게 <button id="muf"></button><button id="syncopen">⏱️ 싱크<span id="offv"></span></button></div></div>
+  <div class="row">미스하면 소리 빠지게 <button id="muf"></button><button id="syncopen">⚙️ 싱크·속도<span id="offv"></span></button></div></div>
   <div class="row kb">키 배치 <span class="btns" style="margin:0" id="keyset"><button data-k="DFJK">D F J K</button><button data-k="FGHJ">F G H J</button><button data-k="SDKL">S D K L</button></span></div>
   <div class="hint tc">화면의 4개 줄을 터치! 긴 노트는 꾸욱 누르고 있기</div>
   <div class="row nick">닉네임 <input id="nick" maxlength="12" placeholder="랭킹에 올라갈 이름" autocomplete="off"></div>
@@ -114,10 +114,13 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
   <div class="rjud" id="rjud"></div><div class="btns"><button id="lbres">🏅 랭킹</button><button id="again">다시 하기</button><button id="back">처음으로</button></div><button id="share" class="on">📸 이미지 저장</button></div></div>
  <div class="screen hidden" id="lb"><div class="card lbcard"><h2 id="lbt">랭킹</h2><div class="btns" id="lbd"><button data-d="easy">쉬움</button><button data-d="normal">보통</button><button data-d="hard">어려움</button></div>
   <ol id="lbl"></ol><div class="hint" id="lbme"></div><div class="btns"><button id="lbclose">닫기</button></div></div></div>
- <div class="screen hidden" id="sync"><div class="card lbcard"><h2>⏱️ 싱크 맞추기</h2>
+ <div class="screen hidden" id="sync"><div class="card lbcard"><h2>⚙️ 싱크·속도</h2>
+  <div class="sec">🚀 노트 속도</div>
+  <div class="row spd"><canvas id="spv" width="84" height="120"></canvas><div><div class="row"><button id="vm">−</button><b id="vval" style="min-width:64px">1.0배</b><button id="vp">+</button></div><button id="v1">기본(1.0배)</button><div class="hint">빠를수록 노트 간격이 넓어져요</div></div></div>
+  <div class="sec">⏱️ 싱크 맞추기</div>
   <div class="hint">"똑, 똑" 소리에 맞춰 아래 원을 탭하거나 아무 키나 눌러요</div>
   <button id="sbeat">탭!</button><div class="hint" id="smsg">테스트 시작을 눌러 주세요</div>
-  <div class="row">지금 값 <button id="sm">−</button><b id="sval" style="min-width:70px">0ms</b><button id="sp">+</button></div>
+  <div class="row">싱크 값 <button id="sm">−</button><b id="sval" style="min-width:70px">0ms</b><button id="sp">+</button></div>
   <div class="hint">노래보다 노트가 먼저 내려오는 느낌이면 <b>+</b>, 늦게 내려오면 <b>−</b></div>
   <div class="btns"><button id="sgo" class="on">▶ 테스트 시작</button><button id="s0">0으로</button><button id="sclose">닫기</button></div></div></div>
  <div class="screen hidden" id="sharebox"><div class="card"><h2>결과 이미지</h2><img id="shimg" alt="결과 이미지" style="width:100%;max-width:600px;border-radius:12px;display:block;margin:10px auto"><div class="hint" id="shhint">📱 이미지를 꾹 눌러서 '사진에 저장' 하면 돼요</div><div class="btns"><button id="shsave" class="on">저장 · 공유</button><button id="shclose">닫기</button></div></div></div>
@@ -138,7 +141,7 @@ const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&
 if(touch)document.body.classList.add('touch');
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:+v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let orient=(()=>{try{return localStorage.getItem('rg_orient2')||'port'}catch(e){return 'port'}})(),muffle=store.get('rg_muffle',1),filt,gain,fx=[],missFl=[0,0,0,0],shake=0;
-let drawn=false,W=360,H=640,LW=90,HIT=550,diff='normal',speed=1,offs=store.get('rg_offs',0);
+let drawn=false,W=360,H=640,LW=90,HIT=550,diff='normal',speed=store.get('rg_speed',1),offs=store.get('rg_offs',0);
 let master,vol=store.get('rg_vol',80),volPrev=vol||80,song=SONGS[1],bufs={},dbufs={},dgain,dsrc,comp,ac,buf,src,t0,state='title',notes,idx,stats,combo,maxc,score,held=[0,0,0,0],flash=[0,0,0,0],judge=null,pauseAt=0;
 function fitSongs(){const gs=$('songs'),c=gs&&gs.children;if(!c||!c.length)return;gs.style.maxHeight='';
  gs.classList.remove('scroll');let cols=1;while(cols<c.length&&c[cols].offsetTop===c[0].offsetTop)cols++;
@@ -208,7 +211,7 @@ if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=fals
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 // update check: the site publishes version.json on every upload; if it differs from this page's build, offer a reload
-const BUILD='20261209201509';
+const BUILD='20261209201856';
 function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').hidden=false;$('upd').dataset.v=j.v;autoUpd()}}).catch(()=>{})}
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.v||Date.now()))};
 // 홈 화면에 있을 때만 알아서 새로고침 (플레이·랭킹·닉네임 입력 중엔 버튼만). 같은 버전은 한 번만 시도해 무한 새로고침 방지
@@ -278,7 +281,14 @@ function unlockAudio(){silentAudio();if(!ac)return;try{if(navigator.audioSession
 ['touchend','pointerup','keydown'].forEach(t=>addEventListener(t,unlockAudio,{passive:true}));
 // 싱크 테스트: 0.5초마다 클릭, 처음 4번은 준비, 이후 탭이 소리보다 얼마나 늦는지 중앙값 = 기기 소리 지연(ms)
 let sy=null;
-const showOffs=()=>{$('sval').textContent=(offs>0?'+':'')+offs+'ms';$('offv').textContent=offs?` ${offs>0?'+':''}${offs}`:''};showOffs();
+const showOffs=()=>{$('sval').textContent=(offs>0?'+':'')+offs+'ms';$('vval').textContent=speed.toFixed(1)+'배';
+ const tag=[speed!==1?speed.toFixed(1)+'배':'',offs?(offs>0?'+':'')+offs:''].filter(Boolean).join(' · ');$('offv').textContent=tag?' '+tag:''};
+const setSpeed=v=>{speed=Math.round(Math.max(.5,Math.min(2,v))*10)/10;store.set('rg_speed',speed);showOffs()};
+// 속도 미리보기: 게임과 같은 공식(초당 600*speed*H/640 px)으로 작은 칸에 노트가 내려옴
+function spvDraw(){if($('sync').classList.contains('hidden'))return;const c=$('spv'),x=c.getContext('2d'),h=c.height,hit=h-18,v=600*speed*H/640*(h/H),t=performance.now()/1000;
+ x.fillStyle='#0b0a1a';x.fillRect(0,0,c.width,h);x.fillStyle='#ffffff80';x.fillRect(4,hit,c.width-8,2);
+ for(let k=0;k<12;k++){const nt=Math.ceil(t/.4)*.4+k*.4-.4,y=hit-(nt-t)*v;if(y<-8||y>h)continue;x.fillStyle=k%2?'#a07bff':'#7ad7ff';x.fillRect(k%2?44:10,y-5,30,8)}
+ requestAnimationFrame(spvDraw)}showOffs();
 const setOffs=v=>{offs=Math.max(-200,Math.min(400,Math.round(v)));store.set('rg_offs',offs);showOffs()};
 function syncRun(){unlockAudio();if(!ac)return;ac.resume();const N=16,T0=ac.currentTime+.8;
  for(let i=0;i<N;i++){const o=ac.createOscillator(),v=ac.createGain(),t=T0+i*.5;o.type='square';o.frequency.value=i<4?880:1320;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.25,t+.003);v.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(v).connect(master);o.start(t);o.stop(t+.08)}
@@ -290,7 +300,8 @@ function syncRun(){unlockAudio();if(!ac)return;ac.resume();const N=16,T0=ac.curr
 function syncTap(){const b=$('sbeat');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90);if(!sy)return;
  const t=ac.currentTime,i=Math.round((t-sy.T0)/.5);if(i<4||i>=sy.N)return;const dv=t-(sy.T0+i*.5);if(Math.abs(dv)<.25)sy.d.push(dv);
  $('smsg').textContent=`${sy.d.length}번 탭했어요…`}
-$('syncopen').onclick=()=>{$('smsg').textContent='테스트 시작을 눌러 주세요';showOffs();$('sync').classList.remove('hidden')};
+$('syncopen').onclick=()=>{$('smsg').textContent='테스트 시작을 눌러 주세요';showOffs();$('sync').classList.remove('hidden');spvDraw()};
+$('vm').onclick=()=>setSpeed(speed-.1);$('vp').onclick=()=>setSpeed(speed+.1);$('v1').onclick=()=>setSpeed(1);
 $('sclose').onclick=()=>{sy=null;$('sgo').disabled=false;$('sync').classList.add('hidden')};
 $('sgo').onclick=syncRun;$('sm').onclick=()=>setOffs(offs-10);$('sp').onclick=()=>setOffs(offs+10);$('s0').onclick=()=>setOffs(0);
 $('sbeat').addEventListener('pointerdown',e=>{e.preventDefault();syncTap()});
