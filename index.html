@@ -193,7 +193,7 @@ if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=fals
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 // update check: the site publishes version.json on every upload; if it differs from this page's build, offer a reload
-const BUILD='20261209123910';
+const BUILD='20261209124511';
 function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').hidden=false;$('upd').dataset.v=j.v}}).catch(()=>{})}
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.v||Date.now()))};
 checkUpd();setInterval(checkUpd,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpd();if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}});
@@ -245,8 +245,13 @@ function track(kind){try{window.goatcounter&&goatcounter.count&&goatcounter.coun
 // (decoded songs are plain AudioBuffers, so they keep working in the new context)
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function makeCtx(){ac=new AudioContext();filt=ac.createBiquadFilter();filt.type='lowpass';filt.frequency.value=20000;gain=ac.createGain();comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;master=ac.createGain();master.gain.value=(vol/100)**2*1.2;filt.connect(gain).connect(comp).connect(master).connect(ac.destination);dgain=ac.createGain();dgain.connect(filt)}
+// iPhone home-screen apps keep Web Audio mute until a real <audio> element plays: loop a silent one from the first tap
+let silentEl=null;
+function silentAudio(){if(silentEl)return;try{const n=4000,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ silentEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silentEl.loop=true;silentEl.setAttribute('playsinline','');silentEl.play().catch(()=>{silentEl=null})}catch(e){}}
 let unlocked=false;
-function unlockAudio(){if(!ac)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlockAudio(){silentAudio();if(!ac)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
  if(!unlocked&&ac.state!=='running'){unlocked=true;makeCtx()}else unlocked=true;
  if(ac.state!=='running')ac.resume().catch(()=>{});try{const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}
 ['touchend','pointerup','keydown'].forEach(t=>addEventListener(t,unlockAudio,{passive:true}));
