@@ -77,7 +77,7 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
 #lbl li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;margin:4px 0;background:#ffffff0d}#lbl li.me{background:#6b5cff55;outline:1px solid #a99fff}
 #lbl .n{width:28px;font-weight:900;color:#a9a3d9;text-align:center}#lbl li:nth-child(1) .n{color:#ffe17a}#lbl li:nth-child(2) .n{color:#e3e6f0}#lbl li:nth-child(3) .n{color:#f0b37a}
 #lbl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}#lbl li.msg .nm{white-space:normal;text-align:center}#lbl .sc{font-weight:900;font-variant-numeric:tabular-nums}
-.narrow .nick input{width:150px}
+.narrow .nick{width:100%;padding:0 4px}.narrow .nick input{width:auto;flex:1;min-width:0;max-width:260px;font-size:16px}
 .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.rgrid div,.rjud div{background:#ffffff10;border-radius:12px;padding:8px 6px}
 .rgrid span{display:block;font-size:12px;color:#a9a3d9}.rgrid b{font-size:18px}
 .rjud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rjud span{display:block;font-size:12px;font-weight:900}.rjud b{font-size:20px}
@@ -193,7 +193,7 @@ if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=fals
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 // update check: the site publishes version.json on every upload; if it differs from this page's build, offer a reload
-const BUILD='20261209124511';
+const BUILD='20261209131114';
 function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').hidden=false;$('upd').dataset.v=j.v}}).catch(()=>{})}
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.v||Date.now()))};
 checkUpd();setInterval(checkUpd,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpd();if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}});
