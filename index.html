@@ -74,7 +74,7 @@ button:hover,button.on{background:#6b5cff;border-color:#a99fff}
 #start{background:#ffe17a;color:#1a1240;border-color:#fff3b8;font-weight:900;box-shadow:0 4px 0 #b8902a}#start:hover{background:#fff0a8}#start:active{transform:translateY(3px);box-shadow:0 1px 0 #b8902a}
 .rrank{font-size:16px;font-weight:900;color:#ffe17a;margin:2px 0}.rrank:empty{display:none}.ld{opacity:.85}.ld::after{content:'';display:inline-block;width:1.4em;text-align:left;animation:dots 1s steps(4) infinite}@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}.pc{position:absolute;left:6px;top:6px;background:#0b0a1acc;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700;color:#ffd08a}.narrow .pc{font-size:10px;padding:1px 5px;top:4px;left:4px}
 .nick input.bad{border-color:#ff6b8a;color:#ff8fb1}.nick input{background:#0b0a1a;color:#fff;border:1px solid #5a50c8;border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;width:190px}
-#spv{border-radius:8px;background:#0b0a1a;border:1px solid #3a3380;margin-right:12px}.spd{align-items:center;justify-content:center}.sec{font-weight:800;margin:12px 0 2px;color:#ffe17a}#sbeat{display:block;width:96px;height:96px;border-radius:50%;margin:14px auto;font-size:22px;font-weight:900;touch-action:manipulation}#sbeat.hit{transform:scale(.9);background:#ffe17a;color:#1a1240}.lbcard{width:min(420px,calc(100% - 16px));min-width:0}#lbl{list-style:none;margin:6px 0;padding:0;text-align:left}
+#spv{border-radius:8px;background:#0b0a1a;border:1px solid #3a3380;margin-right:12px}.spd{align-items:center;justify-content:center}.sec{font-weight:800;margin:12px 0 2px;color:#ffe17a}#sbeat{display:block;width:96px;height:96px;border-radius:50%;margin:14px auto;font-size:22px;font-weight:900;touch-action:manipulation}#sbeat.hit{transform:scale(.9);background:#ffe17a;color:#1a1240}.lspd{font-size:.75em;opacity:.7;font-weight:600}.lbcard{width:min(420px,calc(100% - 16px));min-width:0}#lbl{list-style:none;margin:6px 0;padding:0;text-align:left}
 #lbl li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;margin:4px 0;background:#ffffff0d}#lbl li.me{background:#6b5cff55;outline:1px solid #a99fff}
 #lbl .n{width:28px;font-weight:900;color:#a9a3d9;text-align:center}#lbl li:nth-child(1) .n{color:#ffe17a}#lbl li:nth-child(2) .n{color:#e3e6f0}#lbl li:nth-child(3) .n{color:#f0b37a}
 #lbl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}#lbl li.msg .nm{white-space:normal;text-align:center}#lbl .sc{font-weight:900;font-variant-numeric:tabular-nums}
@@ -170,7 +170,8 @@ const fb=(path,opt)=>fetch(`${FB}${path}${path.includes('?')?'&':'?'}key=${FKEY}
 const cnt=(chart,above)=>fb(`/scores/${chart}:runAggregationQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredAggregationQuery:{structuredQuery:Object.assign({from:[{collectionId:'players'}]},above==null?{}:{where:{fieldFilter:{field:{fieldPath:'score'},op:'GREATER_THAN',value:{integerValue:String(above)}}}}),aggregations:[{alias:'n',count:{}}]}})}).then(a=>+a[0].result.aggregateFields.n.integerValue);
 async function ranking(r){
  if(!pid){$('rrank').textContent='';return}const chart=`${r.song.id}_${r.diff}`,mine=Math.max(r.best,r.score);
- await fb(`/scores/${chart}/players/${pid}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{score:{integerValue:String(mine)},name:{stringValue:nick()}}})}).catch(()=>{});  // rules reject it unless it beats the stored best
+ const nb=r.score>=r.best,f={score:{integerValue:String(mine)},name:{stringValue:nick()}};if(nb)f.spd={doubleValue:r.spd||1};
+ await fb(`/scores/${chart}/players/${pid}`+(nb?'':'?updateMask.fieldPaths=score&updateMask.fieldPaths=name'),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})}).catch(()=>{});  // rules reject it unless it beats the stored best
  const [tot,up]=await Promise.all([cnt(chart),cnt(chart,mine)]);if(last!==r)return;
  delete tops[chart];r.rank=`🏆 ${Math.max(tot,up+1).toLocaleString()}명 중 ${(up+1).toLocaleString()}위`;$('rrank').textContent=r.rank;shurl=null;shareCard().catch(()=>{});
 }
@@ -193,7 +194,7 @@ function lbShow(d){lbDiff=d;document.querySelectorAll('#lbd button').forEach(b=>
   if(!docs.length){ol.innerHTML='<li class="msg"><span class="nm">아직 기록이 없어요. 첫 번째 주인공이 되어보세요!</span></li>';return}
   docs.forEach((doc,i)=>{const li=document.createElement('li'),f=doc.fields||{};if(doc.name.split('/').pop()===pid)li.className='me';
    li.innerHTML='<span class="n"></span><span class="nm"></span><span class="sc"></span>';li.children[0].textContent=i<3?['🥇','🥈','🥉'][i]:i+1;
-   li.children[1].textContent=(f.name&&f.name.stringValue)||'익명의 쿠식이';li.children[2].textContent=(+(f.score&&f.score.integerValue||0)).toLocaleString();ol.appendChild(li)});
+   li.children[1].textContent=(f.name&&f.name.stringValue)||'익명의 쿠식이';const sp=f.spd?+(f.spd.doubleValue??f.spd.integerValue):1;li.children[2].textContent=(+(f.score&&f.score.integerValue||0)).toLocaleString();if(sp&&sp!==1){const e=document.createElement('small');e.className='lspd';e.textContent=' · '+sp.toFixed(1)+'배';li.children[2].appendChild(e)}ol.appendChild(li)});
   if(!docs.some(doc=>doc.name.split('/').pop()===pid))$('lbme').textContent='내 기록은 TOP 10 밖이에요. 도전!';
  }).catch(()=>{ol.innerHTML='<li class="msg"><span class="nm">랭킹을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</span></li>'});
  $('lb').classList.remove('hidden')}
@@ -211,7 +212,7 @@ if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=fals
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 // update check: the site publishes version.json on every upload; if it differs from this page's build, offer a reload
-const BUILD='20261209201856';
+const BUILD='20261209202350';
 function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').hidden=false;$('upd').dataset.v=j.v;autoUpd()}}).catch(()=>{})}
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.v||Date.now()))};
 // 홈 화면에 있을 때만 알아서 새로고침 (플레이·랭킹·닉네임 입력 중엔 버튼만). 같은 버전은 한 번만 시도해 무한 새로고침 방지
@@ -360,7 +361,7 @@ function finish(){
  $('rtags').innerHTML=(stats.MISS===0?'<span style="background:#ffe17a">FULL COMBO</span>':'')+(score>best?'<span style="background:#ff8fb1">신기록!</span>':'');
  $('racc').textContent=a.toFixed(2)+'%';$('rmc').textContent=maxc;$('rbest').textContent=Math.max(best,score).toLocaleString();
  $('rjud').innerHTML=[['PERFECT','#ffe17a'],['GREAT','#7fffb0'],['GOOD','#7fd3ff'],['MISS','#ff6b8a']].map(([k,c])=>`<div><span style="color:${c}">${k}</span><b>${stats[k]}</b></div>`).join('');
- last={song,diff,score,rk,a,maxc,best,st:{...stats},nb:score>best,nick:nick()};$('rnick').textContent='👤 '+last.nick;track('clear');$('rrank').innerHTML=score>0?'<span class="ld">🏆 순위 집계 중</span>':'';if(score>0)ranking(last).catch(()=>{if(last&&!last.rank)$('rrank').textContent=''});shurl=null;shBlob=null;setTimeout(()=>shareCard().catch(e=>console.error(e)),700);
+ last={song,diff,score,rk,a,maxc,best,spd:speed,st:{...stats},nb:score>best,nick:nick()};$('rnick').textContent='👤 '+last.nick;track('clear');$('rrank').innerHTML=score>0?'<span class="ld">🏆 순위 집계 중</span>':'';if(score>0)ranking(last).catch(()=>{if(last&&!last.rank)$('rrank').textContent=''});shurl=null;shBlob=null;setTimeout(()=>shareCard().catch(e=>console.error(e)),700);
  $('result').classList.remove('hidden');
 }
 let last,shurl;
