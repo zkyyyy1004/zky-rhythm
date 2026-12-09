@@ -194,12 +194,14 @@ if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=fals
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 // update check: the site publishes version.json on every upload; if it differs from this page's build, offer a reload
-const BUILD='20261209153217';
+const BUILD='20261209153248';
 function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').hidden=false;$('upd').dataset.v=j.v}}).catch(()=>{})}
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.v||Date.now()))};
 checkUpd();setInterval(checkUpd,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpd();if(state==='title')refreshHome();if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}});
 function countPlay(){fb(':commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/zky-rhythm-5388a/databases/(default)/documents/plays/${song.id}`,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}]})}).catch(()=>{})}
 const loadPlays=()=>fb('/plays?pageSize=50').then(j=>(j.documents||[]).forEach(d=>{const id=d.name.split('/').pop(),n=+(d.fields&&d.fields.n&&d.fields.n.integerValue||0),el=$('pc-'+id);if(el&&n){el.textContent='🔥 '+n.toLocaleString()+'회';el.hidden=false}})).catch(()=>{});loadPlays();
+// iOS 홈화면 앱은 다시 열 때 visibilitychange 대신 pageshow/focus만 오기도 함
+let lastRef=Date.now();['pageshow','focus'].forEach(e=>addEventListener(e,()=>{if(Date.now()-lastRef>5000){lastRef=Date.now();checkUpd();if(state==='title')refreshHome()}}));
 // 홈으로 돌아오거나 앱을 다시 열면 1위·플레이 수 새로고침
 const refreshHome=()=>{for(const k in tops)delete tops[k];loadTops(diff);loadPlays()};setInterval(()=>{if(state==='title'&&!document.hidden)refreshHome()},60*1000);
 function pick(i){song=SONGS[i];buf=bufs[song.id]&&(!song.stems||dbufs[song.id])?bufs[song.id]:undefined;document.querySelectorAll('.song').forEach((b,j)=>b.classList.toggle('on',j==i));
