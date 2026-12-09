@@ -172,7 +172,7 @@ function lbShow(d){lbDiff=d;document.querySelectorAll('#lbd button').forEach(b=>
  $('lbt').textContent='🏅 '+song.title;$('lbme').textContent='';const ol=$('lbl');ol.innerHTML='<li class="msg"><span class="nm">불러오는 중…</span></li>';
  const chart=`${song.id}_${d}`;
  fb(`/scores/${chart}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'players'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:10}})}).then(rows=>{
-  const docs=rows.filter(r=>r.document).map(r=>r.document);ol.innerHTML='';
+  const docs=rows.filter(r=>r.document).map(r=>r.document);ol.innerHTML='';tops[chart]=crownTxt(docs[0]&&docs[0].fields);if(diff===d)$('top-'+song.id).textContent=tops[chart];
   if(!docs.length){ol.innerHTML='<li class="msg"><span class="nm">아직 기록이 없어요. 첫 번째 주인공이 되어보세요!</span></li>';return}
   docs.forEach((doc,i)=>{const li=document.createElement('li'),f=doc.fields||{};if(doc.name.split('/').pop()===pid)li.className='me';
    li.innerHTML='<span class="n"></span><span class="nm"></span><span class="sc"></span>';li.children[0].textContent=i<3?['🥇','🥈','🥉'][i]:i+1;
@@ -182,11 +182,11 @@ function lbShow(d){lbDiff=d;document.querySelectorAll('#lbd button').forEach(b=>
  $('lb').classList.remove('hidden')}
 document.querySelectorAll('#lbd button').forEach(b=>b.onclick=()=>lbShow(b.dataset.d));
 $('lbopen').onclick=()=>lbShow(diff);$('lbres').onclick=()=>lbShow(diff);$('lbclose').onclick=()=>$('lb').classList.add('hidden');
-const tops={};
+const tops={},crownTxt=f=>f?`👑 ${(f.name&&f.name.stringValue)||'익명의 쿠식이'} · ${(v=>v>=1e4?(v/1e4).toFixed(1).replace(/\.0$/,'')+'만':v.toLocaleString())(+f.score.integerValue)}`:'👑 1위 자리 비어 있음';
 function loadTops(d){SONGS.forEach(x=>{const k=`${x.id}_${d}`,el=$('top-'+x.id),show=v=>{if(diff===d)el.textContent=v};
  if(tops[k]){show(tops[k]);return}show('');
  fb(`/scores/${k}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'players'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:1}})})
-  .then(rows=>{const doc=(rows.find(r=>r.document)||{}).document,f=doc&&doc.fields;tops[k]=f?`👑 ${(f.name&&f.name.stringValue)||'익명의 쿠식이'} · ${(v=>v>=1e4?(v/1e4).toFixed(1).replace(/\.0$/,'')+'만':v.toLocaleString())(+f.score.integerValue)}`:'👑 1위 자리 비어 있음';show(tops[k])}).catch(()=>{})})}
+  .then(rows=>{const doc=(rows.find(r=>r.document)||{}).document,f=doc&&doc.fields;tops[k]=crownTxt(f);show(tops[k])}).catch(()=>{})})}
 loadTops(diff);
 let instEv=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,iOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!standalone)$('inst').hidden=false});
@@ -194,12 +194,14 @@ if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=fals
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 // update check: the site publishes version.json on every upload; if it differs from this page's build, offer a reload
-const BUILD='20261209131451';
+const BUILD='20261209153217';
 function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').hidden=false;$('upd').dataset.v=j.v}}).catch(()=>{})}
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.v||Date.now()))};
-checkUpd();setInterval(checkUpd,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpd();if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}});
+checkUpd();setInterval(checkUpd,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpd();if(state==='title')refreshHome();if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}});
 function countPlay(){fb(':commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/zky-rhythm-5388a/databases/(default)/documents/plays/${song.id}`,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}]})}).catch(()=>{})}
-fb('/plays?pageSize=50').then(j=>(j.documents||[]).forEach(d=>{const id=d.name.split('/').pop(),n=+(d.fields&&d.fields.n&&d.fields.n.integerValue||0),el=$('pc-'+id);if(el&&n){el.textContent='🔥 '+n.toLocaleString()+'회';el.hidden=false}})).catch(()=>{});
+const loadPlays=()=>fb('/plays?pageSize=50').then(j=>(j.documents||[]).forEach(d=>{const id=d.name.split('/').pop(),n=+(d.fields&&d.fields.n&&d.fields.n.integerValue||0),el=$('pc-'+id);if(el&&n){el.textContent='🔥 '+n.toLocaleString()+'회';el.hidden=false}})).catch(()=>{});loadPlays();
+// 홈으로 돌아오거나 앱을 다시 열면 1위·플레이 수 새로고침
+const refreshHome=()=>{for(const k in tops)delete tops[k];loadTops(diff);loadPlays()};setInterval(()=>{if(state==='title'&&!document.hidden)refreshHome()},60*1000);
 function pick(i){song=SONGS[i];buf=bufs[song.id]&&(!song.stems||dbufs[song.id])?bufs[song.id]:undefined;document.querySelectorAll('.song').forEach((b,j)=>b.classList.toggle('on',j==i));
  $('pimg').src=song.id+'.jpg';$('pt').textContent=song.title;$('pa').textContent=song.artist?song.artist+' · ':'';$('bpm').textContent=Math.round(song.bpm);
  $('bgimg').style.backgroundImage=`url(${song.id}.jpg)`;load(song)}
@@ -380,7 +382,7 @@ addEventListener('touchend',tend);addEventListener('touchcancel',tend);
 addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('pbtn').onclick=()=>state==='play'?pause():state==='pause'&&resume();
 $('start').onclick=start;$('again').onclick=start;$('resume').onclick=resume;$('retry').onclick=start;
-const toTitle=()=>{state='title';['pause','result'].forEach(s=>$(s).classList.add('hidden'));$('title').classList.remove('hidden')};
+const toTitle=()=>{state='title';['pause','result'].forEach(s=>$(s).classList.add('hidden'));$('title').classList.remove('hidden');refreshHome()};
 $('quit').onclick=toTitle;$('back').onclick=toTitle;
 const JD={PERFECT:'#8a5a00',GREAT:'#11704a',GOOD:'#1f5d8c',MISS:'#8a1f3a'};
 const JC={PERFECT:'#ffe17a',GREAT:'#7fffb0',GOOD:'#7fd3ff',MISS:'#ff6b8a'};
