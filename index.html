@@ -212,8 +212,8 @@ if(iOS&&!standalone&&/github\.io$/.test(location.hostname))$('inst').hidden=fals
 $('inst').onclick=()=>{if(instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('inst').hidden=true})}else $('insthint').hidden=!$('insthint').hidden};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 // update check: the site publishes version.json on every upload; if it differs from this page's build, offer a reload
-const BUILD='20261229221527';
-function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').hidden=false;$('upd').dataset.v=j.v;autoUpd()}}).catch(()=>{})}
+const BUILD='20261229222139';
+function checkUpd(){if(BUILD.startsWith('__'))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.v!==BUILD){$('upd').dataset.v=j.v;$('upd').hidden=state!=='title';autoUpd()}}).catch(()=>{})}
 $('upd').onclick=()=>{location.replace(location.pathname+'?v='+($('upd').dataset.v||Date.now()))};
 // 홈 화면에 있을 때만 알아서 새로고침 (플레이·랭킹·닉네임 입력 중엔 버튼만). 같은 버전은 한 번만 시도해 무한 새로고침 방지
 function autoUpd(){const v=$('upd').dataset.v;if(!v||state!=='title'||!$('lb').classList.contains('hidden')||!$('sync').classList.contains('hidden')||document.activeElement===$('nick'))return;try{if(sessionStorage.getItem('rg_upd')===v)return;sessionStorage.setItem('rg_upd',v)}catch(e){return}$('upd').onclick()}
@@ -306,7 +306,7 @@ $('vm').onclick=()=>setSpeed(speed-.1);$('vp').onclick=()=>setSpeed(speed+.1);$(
 $('sclose').onclick=()=>{sy=null;$('sgo').disabled=false;$('sync').classList.add('hidden')};
 $('sgo').onclick=syncRun;$('sm').onclick=()=>setOffs(offs-10);$('sp').onclick=()=>setOffs(offs+10);$('s0').onclick=()=>setOffs(0);
 $('sbeat').addEventListener('pointerdown',e=>{e.preventDefault();syncTap()});
-function start(){
+function start(){$('upd').hidden=true;
  if(!buf){if(song)load(song);return}stopPreview();unlockAudio();track('play');countPlay();document.activeElement&&document.activeElement.blur();landscape();
  notes=song.charts[diff].map(([t,l,len])=>({t,l,len:len||0,s:0}));idx=0; // s: 0 대기, 1 꾹 누르는 중, 2 끝
  stats={PERFECT:0,GREAT:0,GOOD:0,MISS:0};combo=maxc=score=0;judge=null;held=[0,0,0,0];fx=[];missFl=[0,0,0,0];
@@ -431,7 +431,7 @@ addEventListener('touchend',tend);addEventListener('touchcancel',tend);
 addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('pbtn').onclick=()=>state==='play'?pause():state==='pause'&&resume();
 $('start').onclick=start;$('again').onclick=start;$('resume').onclick=resume;$('retry').onclick=start;
-const toTitle=()=>{state='title';['pause','result'].forEach(s=>$(s).classList.add('hidden'));$('title').classList.remove('hidden');refreshHome();autoUpd()};
+const toTitle=()=>{state='title';['pause','result'].forEach(s=>$(s).classList.add('hidden'));$('title').classList.remove('hidden');$('upd').hidden=!$('upd').dataset.v;refreshHome();autoUpd()};
 $('quit').onclick=toTitle;$('back').onclick=toTitle;
 const JD={PERFECT:'#8a5a00',GREAT:'#11704a',GOOD:'#1f5d8c',MISS:'#8a1f3a'};
 const JC={PERFECT:'#ffe17a',GREAT:'#7fffb0',GOOD:'#7fd3ff',MISS:'#ff6b8a'};
